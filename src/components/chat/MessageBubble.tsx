@@ -15,6 +15,8 @@ const EDIT_DELETE_WINDOW_MS = 60 * 60 * 1000;
 interface MessageBubbleProps {
   message: ChatMessage;
   isOwnMessage: boolean;
+  /** First message of a block from one sender: shows the avatar and name; later ones sit tight beneath it. */
+  startsGroup: boolean;
   currentViewerId: string | null;
   /** True once the server has told us someone else has read this message —
    * the live-hide push for Edit / Delete-for-everyone. */
@@ -38,6 +40,7 @@ function formatTime(iso: string): string {
 export default function MessageBubble({
   message,
   isOwnMessage,
+  startsGroup,
   currentViewerId,
   seenIneligible,
   highlighted,
@@ -70,18 +73,14 @@ export default function MessageBubble({
 
   const canModify = isOwnMessage && withinEditWindow && !seenIneligible;
 
-  // Your own message is always the solid blue bubble, whichever role you are.
-  // Every *received* message — an admin's or another customer's — gets the
-  // same white bubble + blue left accent strip, so a shopkeeper looking at a
-  // customer's message reads as consistently "intentional" as a customer
-  // looking at the shop's message, not a different, unstyled default.
+  // Your own message is always the solid brand bubble, whichever role you are;
+  // every *received* message — an admin's or another customer's — is the same
+  // white, softly outlined bubble. The first bubble of a block gets a squared
+  // corner on the sender's side, like a speech-bubble tail.
   const bubbleClass = isOwnMessage
-    ? "bg-(--color-brand-primary) text-white"
-    : "bg-(--color-bg-surface) text-(--color-text-primary) shadow-(--shadow-sm)";
-
-  const accentBorder = !isOwnMessage
-    ? { borderLeft: "3px solid var(--color-brand-primary)" }
-    : undefined;
+    ? "bg-(--color-brand-primary) text-white shadow-(--shadow-xs)"
+    : "bg-(--color-bg-surface) text-(--color-text-primary) border border-(--color-border-default)";
+  const tailClass = startsGroup ? (isOwnMessage ? "rounded-tr-sm" : "rounded-tl-sm") : "";
 
   function handleCopy() {
     if (message.deletedForEveryone) return;
@@ -95,10 +94,12 @@ export default function MessageBubble({
         isOwnMessage ? "justify-end" : "justify-start"
       } ${highlighted ? "bg-(--color-brand-primary-light)" : ""}`}
     >
-      {!isOwnMessage && <Avatar name={avatarName} size={avatarSize} className="mb-1" />}
+      {!isOwnMessage && (
+        <Avatar name={avatarName} size={avatarSize} className={startsGroup ? "mb-0.5" : "invisible mb-0.5"} />
+      )}
 
       <div
-        className={`group relative flex flex-col gap-1 max-w-sm ${
+        className={`group relative flex max-w-5/6 min-w-0 flex-col gap-1 sm:max-w-md ${
           isOwnMessage ? "items-end" : "items-start"
         }`}
         onClick={() => setMobileActionsOpen((v) => !v)}
@@ -116,7 +117,7 @@ export default function MessageBubble({
           onDeleteForEveryone={() => onDelete(message.id, "everyone")}
         />
 
-        {(isAdmin || !isOwnMessage) && !message.deletedForEveryone && (
+        {startsGroup && (isAdmin || !isOwnMessage) && !message.deletedForEveryone && (
           <div className="flex items-baseline gap-2 px-1 flex-wrap">
             {isAdmin ? (
               <>
@@ -134,10 +135,9 @@ export default function MessageBubble({
         )}
 
         <div
-          className={`${bubbleClass} rounded-xl px-4 py-2.5 ${
-            isOwnMessage ? "rounded-tr-none" : "rounded-tl-none"
-          } ${message.deletedForEveryone ? "italic opacity-70" : ""}`}
-          style={message.deletedForEveryone ? undefined : accentBorder}
+          className={`${bubbleClass} ${tailClass} rounded-2xl px-3.5 py-2 ${
+            message.deletedForEveryone ? "italic opacity-70" : ""
+          }`}
         >
           {message.deletedForEveryone ? (
             <p className="text-sm leading-relaxed m-0">This message was deleted</p>
@@ -199,8 +199,6 @@ export default function MessageBubble({
           </div>
         )}
       </div>
-
-      {isOwnMessage && <Avatar name={avatarName} size={avatarSize} className="mb-1" />}
     </div>
   );
 }

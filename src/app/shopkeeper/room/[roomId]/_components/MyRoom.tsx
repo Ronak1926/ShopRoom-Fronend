@@ -35,7 +35,7 @@ export default function MyRoom({ room }: MyRoomProps) {
   } = useRoomChat(room.roomId, "shopkeeper");
 
   return (
-    <div className="flex-1 flex flex-col bg-(--color-bg-page) min-w-0">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--color-bg-page)">
       <ChatHeader room={room} activeTab={activeTab} onTabChange={setActiveTab} />
 
       {activeTab === "chat" && (
@@ -61,10 +61,11 @@ export default function MyRoom({ room }: MyRoomProps) {
             extraAction={
               <Link
                 href="/shopkeeper/notifications/send"
-                className="h-9 px-4 rounded-xl text-[13px] font-bold text-white transition-opacity hover:opacity-90 shrink-0 flex items-center gap-1.5 bg-(--color-brand-alert)"
+                aria-label="Send alert"
+                className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-(--color-brand-alert) px-3 text-[13px] font-bold text-white transition-opacity hover:opacity-90 sm:px-4"
               >
-                <BoltOutlinedIcon sx={{ fontSize: 16 }} />
-                Send Alert
+                <BoltOutlinedIcon sx={{ fontSize: 18 }} />
+                <span className="hidden sm:inline">Send Alert</span>
               </Link>
             }
           />

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Sidebar from "@/components/shopkeeper/Sidebar";
 import MyRoom from "./_components/MyRoom";
+import RoomSkeleton from "@/components/chat/RoomSkeleton";
 import { apiClient } from "../../../../utils/apiClient";
 import { getCookie } from "../../../../utils/cookieUtils";
 import type { RoomDetails } from "@/components/chat/types";
@@ -33,9 +34,7 @@ export default function RoomPage() {
       <Sidebar />
 
       {loading ? (
-        <div className="flex-1 flex items-center justify-center text-sm text-(--color-text-hint)">
-          Loading room...
-        </div>
+        <RoomSkeleton />
       ) : room ? (
         <MyRoom room={room} />
       ) : (

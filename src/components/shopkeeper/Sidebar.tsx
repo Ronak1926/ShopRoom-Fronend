@@ -61,11 +61,11 @@ export default function Sidebar() {
           collapsed ? "w-16 min-w-16" : "w-56 min-w-56"
         }`}
       >
-        <div className={`flex items-center gap-3 pt-6 pb-5 ${collapsed ? "justify-center px-0" : "px-5"}`}>
-          <Image src="/CounterCircleIcon.png" alt="CounterCircle" width={20} height={20} />
+        <div className={`flex items-center gap-3 pt-5 pb-4 ${collapsed ? "justify-center px-0" : "px-5"}`}>
+          <Image src="/CounterCircleIcon.png" alt="CounterCircle" width={36} height={36} priority />
           {!collapsed && (
             <div>
-              <div className="text-[17px] leading-none font-bold text-(--color-text-primary)">CounterCircle</div>
+              <div className="text-xl leading-none font-extrabold tracking-tight text-(--color-text-primary)">CounterCircle</div>
               <div className="mt-1 text-[10px] tracking-[0.12em] text-(--color-text-secondary) uppercase">Management</div>
             </div>
           )}

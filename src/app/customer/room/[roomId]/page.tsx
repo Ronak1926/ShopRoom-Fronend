@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Sidebar from "@/components/customer/Sidebar";
 import CustomerRoom from "./_components/CustomerRoom";
+import RoomSkeleton from "@/components/chat/RoomSkeleton";
 import { apiClient } from "@/utils/apiClient";
 import { getCookie } from "@/utils/cookieUtils";
 import type { RoomDetails } from "@/components/chat/types";
@@ -32,9 +33,7 @@ export default function CustomerRoomPage() {
     <div className="flex h-dvh flex-col overflow-hidden bg-(--color-bg-page) text-(--color-text-primary) lg:flex-row">
       <Sidebar />
       {loading ? (
-        <div className="flex-1 flex items-center justify-center text-sm text-(--color-text-hint)">
-          Loading room...
-        </div>
+        <RoomSkeleton />
       ) : room ? (
         <CustomerRoom room={room} />
       ) : (

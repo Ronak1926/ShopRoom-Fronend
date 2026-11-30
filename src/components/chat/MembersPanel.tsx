@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import NearMeOutlinedIcon from "@mui/icons-material/NearMeOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
-import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import Avatar from "@/components/ui/Avatar";
 import StatusDot from "@/components/ui/StatusDot";
 import { apiClient } from "@/utils/apiClient";
@@ -18,6 +17,11 @@ interface Member {
   distanceKm: number | null;
 }
 
+interface MembersResponse {
+  members: Member[];
+  total: number;
+}
+
 interface MembersPanelProps {
   roomId: string;
   role: Role;
@@ -29,6 +33,9 @@ const COOKIE_BY_ROLE: Record<Role, string> = {
   shopkeeper: "shopkeeper_token",
 };
 
+const SKELETON_CARDS = [0, 1, 2, 3, 4, 5];
+const block = "animate-pulse rounded bg-(--color-bg-surface-hover)";
+
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -37,169 +44,195 @@ function formatDate(iso: string): string {
   });
 }
 
+function MembersSkeleton() {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading members">
+      {SKELETON_CARDS.map((i) => (
+        <div key={i} className="flex items-center gap-3 rounded-2xl border border-(--color-border-default) bg-(--color-bg-surface) p-3.5">
+          <div className={`${block} h-12 w-12 shrink-0 rounded-full`} />
+          <div className="flex flex-1 flex-col gap-2">
+            <div className={`${block} h-4 w-32`} />
+            <div className={`${block} h-3 w-20`} />
+            <div className={`${block} h-3 w-full`} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
- * Two-pane Members view — list on the left (searchable), full detail on the
- * right — the room page's full width makes this a nicer fit than a
- * click-through single-column modal.
+ * The room's member list: a searchable grid of cards that shows each member's
+ * presence, distance from the shop and join date right on the card. It fills the
+ * page's width on a desktop and becomes one scrolling column on a phone.
  */
 export default function MembersPanel({ roomId, role, onlineCustomerIds }: MembersPanelProps) {
   const [members, setMembers] = useState<Member[]>([]);
   const [totalMembers, setTotalMembers] = useState(0);
+  const [loadedPages, setLoadedPages] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreFailed, setMoreFailed] = useState(false);
   const [search, setSearch] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
-    const token = getCookie(COOKIE_BY_ROLE[role]);
-    if (!token) return;
-    apiClient
-      .get<{ members: Member[]; total: number }>(`/api/rooms/${roomId}/members`)
+    let cancelled = false;
+    const request = getCookie(COOKIE_BY_ROLE[role])
+      ? apiClient.get<MembersResponse>(`/api/rooms/${roomId}/members`, { params: { page: 0 } })
+      : Promise.reject(new Error("Not signed in"));
+
+    request
       .then((res) => {
+        if (cancelled) return;
         setMembers(res.data.members);
         setTotalMembers(res.data.total);
-        setSelectedId((prev) => prev ?? res.data.members[0]?.customerId ?? null);
+        setLoadedPages(1);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [roomId, role]);
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [roomId, role, attempt]);
+
+  function retry() {
+    setFailed(false);
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  }
+
+  async function showMore() {
+    setLoadingMore(true);
+    setMoreFailed(false);
+    try {
+      const res = await apiClient.get<MembersResponse>(`/api/rooms/${roomId}/members`, { params: { page: loadedPages } });
+      setMembers((prev) => {
+        const seen = new Set(prev.map((m) => m.customerId));
+        return [...prev, ...res.data.members.filter((m) => !seen.has(m.customerId))];
+      });
+      setTotalMembers(res.data.total);
+      setLoadedPages((n) => n + 1);
+    } catch {
+      setMoreFailed(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   const onlineIds = new Set(onlineCustomerIds);
-  const filtered = members.filter((m) =>
-    m.customerName.toLowerCase().includes(search.toLowerCase()),
-  );
-  const selected = members.find((m) => m.customerId === selectedId) ?? null;
+  const query = search.trim().toLowerCase();
+  const filtered = query ? members.filter((m) => m.customerName.toLowerCase().includes(query)) : members;
+  const hasMore = members.length < totalMembers;
 
   return (
-    <div className="flex-1 flex overflow-hidden">
-      {/* List */}
-      <aside className="w-80 min-w-80 bg-(--color-bg-surface) border-r border-(--color-border-default) flex flex-col">
-        <div className="px-4 pt-4 pb-3 shrink-0">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-(--color-text-hint) mb-2.5">
-            Members — {totalMembers}
-          </p>
-          <div className="relative">
+    <div className="flex min-h-0 flex-1 flex-col bg-(--color-bg-page)">
+      <div className="shrink-0 border-b border-(--color-border-default) bg-(--color-bg-surface)">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <h2 className="flex items-center gap-2 text-[15px] font-bold text-(--color-text-primary)">
+              Members
+              <span className="rounded-full bg-(--color-brand-primary-light) px-2 py-0.5 text-xs font-semibold text-(--color-brand-primary)">
+                {totalMembers}
+              </span>
+            </h2>
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-(--color-text-secondary)">
+              <StatusDot status="online" size={7} />
+              {onlineIds.size} online now
+            </p>
+          </div>
+
+          <div className="relative w-full sm:w-72">
             <SearchOutlinedIcon
-              sx={{ fontSize: 16, color: "var(--color-text-secondary)" }}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              sx={{ fontSize: 18, color: "var(--color-text-hint)" }}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
             />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search members..."
-              className="w-full h-9 bg-(--color-bg-page) border border-(--color-border-default) rounded-lg pl-8 pr-3 text-sm text-(--color-text-primary) placeholder:text-(--color-text-hint) outline-none focus:border-(--color-brand-primary) transition-colors"
+              aria-label="Search members"
+              className="h-10 w-full rounded-xl border border-(--color-border-default) bg-(--color-bg-page) pr-3 pl-9 text-base text-(--color-text-primary) outline-none transition-colors placeholder:text-(--color-text-hint) focus:border-(--color-brand-primary) sm:text-sm"
             />
           </div>
         </div>
+      </div>
 
-        <div className="overflow-y-auto flex-1">
-          {loading && (
-            <div className="text-sm text-(--color-text-hint) py-8 text-center">
-              Loading members...
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+        <div className="mx-auto w-full max-w-5xl p-4 sm:p-6">
+          {loading && <MembersSkeleton />}
+
+          {!loading && failed && (
+            <div className="flex flex-col items-center gap-3 py-12 text-center">
+              <p className="text-sm text-(--color-text-secondary)">We couldn&apos;t load the members.</p>
+              <button
+                type="button"
+                onClick={retry}
+                className="h-9 cursor-pointer rounded-lg border border-(--color-border-default) bg-(--color-bg-surface) px-4 text-[13px] font-semibold text-(--color-brand-primary) hover:bg-(--color-brand-primary-light)"
+              >
+                Try again
+              </button>
             </div>
           )}
-          {!loading &&
-            filtered.map((m) => (
+
+          {!loading && !failed && filtered.length === 0 && (
+            <p className="py-12 text-center text-sm text-(--color-text-hint)">
+              {query ? `No members match "${search.trim()}".` : "No members yet."}
+            </p>
+          )}
+
+          {!loading && !failed && filtered.length > 0 && (
+            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((m) => {
+                const online = onlineIds.has(m.customerId);
+                return (
+                  <li
+                    key={m.customerId}
+                    className="flex items-center gap-3 rounded-2xl border border-(--color-border-default) bg-(--color-bg-surface) p-3.5 transition-shadow hover:shadow-(--shadow-md)"
+                  >
+                    <Avatar name={m.customerName} size="lg" status={online ? "online" : "offline"} />
+                    <div className="min-w-0 flex-1">
+                      <p className="m-0 truncate text-[14px] font-semibold text-(--color-text-primary)">{m.customerName}</p>
+                      <p className={`m-0 text-xs ${online ? "font-medium text-(--color-success)" : "text-(--color-text-hint)"}`}>
+                        {online ? "Active now" : "Offline"}
+                      </p>
+                      <p className="mt-1.5 mb-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-(--color-text-secondary)">
+                        <span className="flex items-center gap-1">
+                          <NearMeOutlinedIcon sx={{ fontSize: 14 }} />
+                          {m.distanceKm !== null ? `${m.distanceKm} km away` : "Distance not shared"}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <CalendarTodayOutlinedIcon sx={{ fontSize: 13 }} />
+                          Joined {formatDate(m.joinedAt)}
+                        </span>
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {!loading && !failed && hasMore && (
+            <div className="mt-5 flex justify-center">
               <button
-                key={m.customerId}
-                onClick={() => setSelectedId(m.customerId)}
-                className={`flex items-center gap-3 w-full px-4 h-14 text-left cursor-pointer border-0 transition-colors ${
-                  selectedId === m.customerId
-                    ? "bg-(--color-brand-primary-light)"
-                    : "bg-transparent hover:bg-(--color-bg-page)"
-                }`}
+                type="button"
+                onClick={showMore}
+                disabled={loadingMore}
+                className="h-10 cursor-pointer rounded-xl border border-(--color-border-default) bg-(--color-bg-surface) px-5 text-[13px] font-semibold text-(--color-brand-primary) transition-colors hover:bg-(--color-brand-primary-light) disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Avatar
-                  name={m.customerName}
-                  size="sm"
-                  status={onlineIds.has(m.customerId) ? "online" : "offline"}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm text-(--color-text-primary) truncate">
-                    {m.customerName}
-                  </div>
-                  <div className="text-[11px] text-(--color-text-hint)">
-                    {onlineIds.has(m.customerId) ? "Active now" : "Offline"}
-                  </div>
-                </div>
+                {loadingMore ? "Loading..." : moreFailed ? "Couldn't load more — try again" : `Show more (${totalMembers - members.length} left)`}
               </button>
-            ))}
-          {!loading && filtered.length === 0 && (
-            <div className="text-sm text-(--color-text-hint) py-8 text-center">
-              No members found.
             </div>
           )}
         </div>
-      </aside>
-
-      {/* Detail */}
-      <div className="flex-1 overflow-y-auto bg-(--color-bg-page)">
-        {selected ? (
-          <div className="max-w-lg mx-auto px-6 py-10">
-            <div className="bg-(--color-bg-surface) border border-(--color-border-default) rounded-2xl p-8 flex flex-col items-center text-center gap-3 mb-6">
-              <Avatar
-                name={selected.customerName}
-                size="xl"
-                status={onlineIds.has(selected.customerId) ? "online" : "offline"}
-              />
-              <h2 className="text-xl font-bold text-(--color-text-primary)">
-                {selected.customerName}
-              </h2>
-              <div className="flex items-center gap-1.5">
-                <StatusDot status={onlineIds.has(selected.customerId) ? "online" : "offline"} size={7} />
-                <span className="text-[13px] text-(--color-text-secondary)">
-                  {onlineIds.has(selected.customerId) ? "Active now" : "Offline"}
-                </span>
-              </div>
-            </div>
-
-            <div className="bg-(--color-bg-surface) border border-(--color-border-default) rounded-2xl p-6 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-(--color-brand-primary-light) flex items-center justify-center shrink-0">
-                  <NearMeOutlinedIcon sx={{ fontSize: 17, color: "var(--color-brand-primary)" }} />
-                </div>
-                <div>
-                  <p className="text-[11px] text-(--color-text-hint) uppercase tracking-wide">
-                    Distance from shop
-                  </p>
-                  <p className="text-[14px] font-medium text-(--color-text-primary)">
-                    {selected.distanceKm !== null ? `${selected.distanceKm} km away` : "Not shared"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-(--color-brand-primary-light) flex items-center justify-center shrink-0">
-                  <CalendarTodayOutlinedIcon sx={{ fontSize: 16, color: "var(--color-brand-primary)" }} />
-                </div>
-                <div>
-                  <p className="text-[11px] text-(--color-text-hint) uppercase tracking-wide">
-                    Joined room
-                  </p>
-                  <p className="text-[14px] font-medium text-(--color-text-primary)">
-                    {formatDate(selected.joinedAt)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-(--color-brand-primary-light) flex items-center justify-center shrink-0">
-                  <PeopleOutlinedIcon sx={{ fontSize: 17, color: "var(--color-brand-primary)" }} />
-                </div>
-                <div>
-                  <p className="text-[11px] text-(--color-text-hint) uppercase tracking-wide">Status</p>
-                  <p className="text-[14px] font-medium text-(--color-text-primary)">
-                    {onlineIds.has(selected.customerId) ? "Online now" : "Currently offline"}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="h-full flex items-center justify-center text-sm text-(--color-text-hint)">
-            Select a member to see their details.
-          </div>
-        )}
       </div>
     </div>
   );

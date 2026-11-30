@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import MessageBubble from "./MessageBubble";
 import TypingIndicator from "./TypingIndicator";
+import ChatSkeleton from "./ChatSkeleton";
 import type { ChatMessage, TypingUser } from "@/hooks/useRoomChat";
 
 interface MessageFeedProps {
@@ -20,6 +21,8 @@ interface MessageFeedProps {
 }
 
 const HIGHLIGHT_DURATION_MS = 1500;
+/** Messages from one sender this close together read as a single block. */
+const GROUP_WINDOW_MS = 5 * 60 * 1000;
 
 function dayLabel(iso: string): string {
   const date = new Date(iso);
@@ -39,6 +42,14 @@ function dayLabel(iso: string): string {
   });
 }
 
+/** True when `message` should open a new block: first message, a different sender, a new day, or a pause. */
+function startsGroup(prev: ChatMessage | undefined, message: ChatMessage): boolean {
+  if (!prev) return true;
+  if (prev.senderType !== message.senderType || prev.sender.id !== message.sender.id) return true;
+  if (dayLabel(prev.createdAt) !== dayLabel(message.createdAt)) return true;
+  return new Date(message.createdAt).getTime() - new Date(prev.createdAt).getTime() > GROUP_WINDOW_MS;
+}
+
 export default function MessageFeed({
   messages,
   typingUsers,
@@ -52,14 +63,17 @@ export default function MessageFeed({
   onReact,
   emptyHint = "No messages yet — say hello!",
 }: MessageFeedProps) {
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const highlightTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
+  // Scrolls the feed itself: scrollIntoView would also nudge the page's overflow-hidden
+  // ancestors, which on a phone shifts the header out of view.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, typingUsers.length]);
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages.length, typingUsers.length, loading]);
 
   useEffect(() => {
     return () => {
@@ -88,53 +102,54 @@ export default function MessageFeed({
   }, []);
 
   return (
-    <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4 bg-(--color-gray-100)">
-      {loading && (
-        <div className="flex-1 flex items-center justify-center text-sm text-(--color-text-hint)">
-          Loading conversation...
+    <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-(--color-bg-page)">
+      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-3 py-4 sm:px-5">
+        {loading && <ChatSkeleton />}
+
+        {!loading && messages.length === 0 && (
+          <div className="flex flex-1 items-center justify-center text-center text-sm text-(--color-text-hint)">
+            {emptyHint}
+          </div>
+        )}
+
+        {!loading &&
+          messages.map((message, i) => {
+            const prev = messages[i - 1];
+            const showSeparator = !prev || dayLabel(prev.createdAt) !== dayLabel(message.createdAt);
+            const opensGroup = startsGroup(prev, message);
+            return (
+              <div key={message.id} className={`flex flex-col ${i === 0 ? "" : opensGroup ? "mt-3.5" : "mt-1"}`}>
+                {showSeparator && (
+                  <div className={`flex items-center gap-3 ${i === 0 ? "mb-3" : "my-3"}`}>
+                    <div className="h-px flex-1 bg-(--color-border-default)" />
+                    <span className="rounded-full bg-(--color-bg-surface) px-3 py-0.5 text-xs font-medium whitespace-nowrap text-(--color-text-secondary) shadow-(--shadow-xs)">
+                      {dayLabel(message.createdAt)}
+                    </span>
+                    <div className="h-px flex-1 bg-(--color-border-default)" />
+                  </div>
+                )}
+                <MessageBubble
+                  message={message}
+                  isOwnMessage={isOwnMessage(message)}
+                  startsGroup={opensGroup}
+                  currentViewerId={currentViewerId}
+                  seenIneligible={seenIneligibleIds.has(message.id)}
+                  highlighted={highlightedId === message.id}
+                  onReply={onReply}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                  onReact={onReact}
+                  onReplyPreviewClick={handleReplyPreviewClick}
+                  registerRef={registerRef}
+                />
+              </div>
+            );
+          })}
+
+        <div className="mt-2 empty:hidden">
+          <TypingIndicator typingUsers={typingUsers} />
         </div>
-      )}
-
-      {!loading && messages.length === 0 && (
-        <div className="flex-1 flex items-center justify-center text-sm text-(--color-text-hint)">
-          {emptyHint}
-        </div>
-      )}
-
-      {!loading &&
-        messages.map((message, i) => {
-          const prev = messages[i - 1];
-          const showSeparator = !prev || dayLabel(prev.createdAt) !== dayLabel(message.createdAt);
-          return (
-            <div key={message.id} className="flex flex-col gap-4">
-              {showSeparator && (
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-px bg-(--color-border-default)" />
-                  <span className="text-xs text-(--color-text-hint) whitespace-nowrap">
-                    {dayLabel(message.createdAt)}
-                  </span>
-                  <div className="flex-1 h-px bg-(--color-border-default)" />
-                </div>
-              )}
-              <MessageBubble
-                message={message}
-                isOwnMessage={isOwnMessage(message)}
-                currentViewerId={currentViewerId}
-                seenIneligible={seenIneligibleIds.has(message.id)}
-                highlighted={highlightedId === message.id}
-                onReply={onReply}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onReact={onReact}
-                onReplyPreviewClick={handleReplyPreviewClick}
-                registerRef={registerRef}
-              />
-            </div>
-          );
-        })}
-
-      <TypingIndicator typingUsers={typingUsers} />
-      <div ref={bottomRef} />
+      </div>
     </div>
   );
 }

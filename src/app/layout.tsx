@@ -4,7 +4,6 @@ import {
   Geist_Mono,
   Inter,
   Lato,
-  Manrope,
   Montserrat,
   Open_Sans,
   Playfair_Display,
@@ -12,6 +11,7 @@ import {
   Poppins,
   Roboto,
 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 import { Providers } from "../store/Providers";
@@ -28,9 +28,13 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-const manrope = Manrope({
+// Self-hosted (variable, weights 200-800, Latin + Latin Extended incl. the rupee sign). It used to be
+// fetched from Google Fonts, and whenever that download failed Next silently served an Arial lookalike.
+const manrope = localFont({
+  src: "./fonts/Manrope.woff2",
   variable: "--font-manrope",
-  subsets: ["latin"],
+  weight: "200 800",
+  display: "swap",
 });
 
 // Notification Studio text-tool font choices (see features/notifications/fonts.ts).

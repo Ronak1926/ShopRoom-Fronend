@@ -61,58 +61,60 @@ export default function Composer({
   }
 
   return (
-    <div className="bg-(--color-bg-surface) border-t border-(--color-border-default) px-4 py-3 shrink-0">
-      {replyingTo && (
-        <div className="mb-2">
-          <ReplyPreview
-            senderName={replyingTo.sender.shopName ?? replyingTo.sender.name}
-            text={replyingTo.deletedForEveryone ? "" : replyingTo.text}
-            deletedForEveryone={replyingTo.deletedForEveryone}
-            onCancel={onCancelReply}
-          />
-        </div>
-      )}
+    <div className="shrink-0 border-t border-(--color-border-default) bg-(--color-bg-surface) px-3 py-2.5 sm:px-5 sm:py-3">
+      <div className="mx-auto w-full max-w-3xl">
+        {replyingTo && (
+          <div className="mb-2">
+            <ReplyPreview
+              senderName={replyingTo.sender.shopName ?? replyingTo.sender.name}
+              text={replyingTo.deletedForEveryone ? "" : replyingTo.text}
+              deletedForEveryone={replyingTo.deletedForEveryone}
+              onCancel={onCancelReply}
+            />
+          </div>
+        )}
 
-      <div className="flex items-center gap-2">
-        <div className="relative shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1 rounded-2xl border border-(--color-border-default) bg-(--color-bg-page) pr-3 pl-1.5 transition-colors focus-within:border-(--color-brand-primary) focus-within:bg-(--color-bg-surface)">
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setEmojiOpen((open) => !open)}
+                aria-label="Add emoji"
+                aria-expanded={emojiOpen}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent text-(--color-text-secondary) transition-colors hover:bg-(--color-bg-surface-hover) hover:text-(--color-text-primary)"
+              >
+                <EmojiEmotionsOutlinedIcon sx={{ fontSize: 20 }} />
+              </button>
+              {emojiOpen && <ReactionPicker placement="above" onSelect={insertEmoji} onClose={() => setEmojiOpen(false)} />}
+            </div>
+
+            <input
+              ref={inputRef}
+              type="text"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                onTyping();
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder={placeholder}
+              className="h-11 min-w-0 flex-1 border-0 bg-transparent text-base text-(--color-text-primary) outline-none placeholder:text-(--color-text-hint) sm:text-sm"
+            />
+          </div>
+
+          {extraAction}
+
           <button
             type="button"
-            onClick={() => setEmojiOpen((open) => !open)}
-            aria-label="Add emoji"
-            aria-expanded={emojiOpen}
-            className="w-8 h-8 flex items-center justify-center rounded-lg border-0 bg-transparent cursor-pointer text-(--color-text-secondary) hover:bg-(--color-bg-page) hover:text-(--color-text-primary) transition-colors"
+            onClick={handleSend}
+            aria-label="Send message"
+            disabled={!text.trim()}
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-(--color-brand-primary) text-white shadow-(--shadow-sm) transition-colors hover:bg-(--color-brand-primary-hover) disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <EmojiEmotionsOutlinedIcon sx={{ fontSize: 20 }} />
+            <SendOutlinedIcon sx={{ fontSize: 19 }} />
           </button>
-          {emojiOpen && <ReactionPicker placement="above" onSelect={insertEmoji} onClose={() => setEmojiOpen(false)} />}
         </div>
-
-        <div className="flex-1 flex flex-col gap-0.5">
-          <input
-            ref={inputRef}
-            type="text"
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              onTyping();
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            className="w-full h-10 bg-(--color-bg-page) border border-(--color-border-default) rounded-xl px-4 text-sm text-(--color-text-primary) placeholder:text-(--color-text-hint) outline-none focus:border-(--color-brand-primary) transition-colors"
-          />
-        </div>
-
-        {extraAction}
-
-        <button
-          type="button"
-          onClick={handleSend}
-          aria-label="Send message"
-          disabled={!text.trim()}
-          className="w-9 h-9 rounded-full bg-(--color-brand-primary) hover:bg-(--color-brand-primary-hover) disabled:opacity-40 disabled:cursor-not-allowed text-white border-0 cursor-pointer flex items-center justify-center transition-colors shrink-0 ml-0.5"
-        >
-          <SendOutlinedIcon sx={{ fontSize: 18 }} />
-        </button>
       </div>
     </div>
   );

@@ -2,18 +2,22 @@
 
 import { useMemo, useState } from "react";
 import LocalPhoneOutlinedIcon from "@mui/icons-material/LocalPhoneOutlined";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
 import DeleteSweepOutlinedIcon from "@mui/icons-material/DeleteSweepOutlined";
 import Avatar from "@/components/ui/Avatar";
 import ShareModal from "@/components/ui/ShareModal";
+import InfoTile from "./InfoTile";
 import type { RoomDetails } from "./types";
 
 interface RoomInfoPanelProps {
   room: RoomDetails;
   onClearChat: () => void;
 }
+
+const CARD = "rounded-2xl border border-(--color-border-default) bg-(--color-bg-surface)";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-IN", {
@@ -24,11 +28,10 @@ function formatDate(iso: string): string {
 }
 
 /**
- * Full-page Room Info — styled like the shopkeeper's own profile page
- * (ProfileShopCard + ProfileShopDetailsCard), just given the room page's
- * full width/height instead of a cramped modal. Sharing lives here as a
- * button rather than its own tab, opening the same ShareModal used
- * elsewhere in the app (e.g. the dashboard's Quick Actions).
+ * Full-page Room Info. The shop's identity and the two actions sit in a card on the
+ * left; About and the shop's details fill the rest of the width, stacking into one
+ * column on a phone. Sharing is a button here rather than its own tab, opening the
+ * same ShareModal used elsewhere in the app (e.g. the dashboard's Quick Actions).
  */
 export default function RoomInfoPanel({ room, onClearChat }: RoomInfoPanelProps) {
   const [showShare, setShowShare] = useState(false);
@@ -41,134 +44,101 @@ export default function RoomInfoPanel({ room, onClearChat }: RoomInfoPanelProps)
   );
 
   return (
-    <div className="flex-1 overflow-y-auto bg-(--color-bg-page)">
-      <div className="max-w-2xl mx-auto px-6 py-10 flex flex-col gap-6">
-        {/* Identity */}
-        <div className="bg-(--color-bg-surface) border border-(--color-border-default) rounded-2xl p-8 flex flex-col items-center text-center gap-4">
-          <Avatar name={room.shopName} src={room.logoUrl} size="xl" />
-          <div>
-            <h1 className="text-2xl font-bold text-(--color-text-primary) leading-snug">
-              {room.shopName}
-            </h1>
-            <span className="inline-block mt-3 px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-(--color-brand-primary-light) text-(--color-brand-primary)">
-              {room.category}
-            </span>
+    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-(--color-bg-page)">
+      <div className="mx-auto grid w-full max-w-5xl gap-4 p-4 sm:p-6 lg:grid-cols-3 lg:items-start">
+        {/* Identity + actions */}
+        <section className={`${CARD} overflow-hidden lg:col-span-1`}>
+          <div className="h-20 bg-brand-gradient" />
+          <div className="flex flex-col items-center gap-4 px-5 pb-5 text-center">
+            <Avatar name={room.shopName} src={room.logoUrl} size="xl" className="-mt-10 ring-4 ring-(--color-bg-surface)" />
+            <div>
+              <h1 className="text-xl leading-snug font-bold wrap-break-word text-(--color-text-primary)">{room.shopName}</h1>
+              <span className="mt-2 inline-block rounded-full bg-(--color-brand-primary-light) px-3 py-1 text-[12px] font-semibold text-(--color-brand-primary)">
+                {room.category}
+              </span>
+            </div>
+
+            <div className="flex w-full flex-col gap-2">
+              {/* Share — button, not its own tab; opens the site's common share modal */}
+              <button
+                type="button"
+                onClick={() => setShowShare(true)}
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-(--color-brand-primary) text-sm font-semibold text-white transition-colors hover:bg-(--color-brand-primary-hover)"
+              >
+                <ShareOutlinedIcon sx={{ fontSize: 18 }} />
+                Share Room Link
+              </button>
+
+              {/* Clear Chat — wipes this participant's own view only, never
+                  affects the shared room history for anyone else. */}
+              {confirmingClear ? (
+                <div className="rounded-xl border border-(--color-danger) bg-(--color-danger-light) p-3 text-left">
+                  <p className="m-0 text-[13px] text-(--color-danger-text)">
+                    Clear all messages for you? This won&apos;t affect other members.
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingClear(false)}
+                      className="h-9 flex-1 cursor-pointer rounded-lg border border-(--color-border-default) bg-(--color-bg-surface) text-[13px] font-semibold text-(--color-text-secondary) hover:bg-(--color-bg-surface-hover)"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClearChat();
+                        setConfirmingClear(false);
+                      }}
+                      className="h-9 flex-1 cursor-pointer rounded-lg border-0 bg-(--color-danger) text-[13px] font-semibold text-white hover:bg-(--color-danger-hover)"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingClear(true)}
+                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-(--color-border-default) bg-(--color-bg-surface) text-sm font-semibold text-(--color-danger) transition-colors hover:bg-(--color-danger-light)"
+                >
+                  <DeleteSweepOutlinedIcon sx={{ fontSize: 18 }} />
+                  Clear Chat
+                </button>
+              )}
+            </div>
           </div>
-          <p className="text-sm text-(--color-text-secondary)">
-            Room created{" "}
-            <span className="font-medium text-(--color-text-primary)">
-              {formatDate(room.createdAt)}
-            </span>
-          </p>
-        </div>
+        </section>
 
-        {/* Share — button, not its own tab; opens the site's common share modal */}
-        <button
-          onClick={() => setShowShare(true)}
-          className="w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-(--color-brand-primary) hover:bg-(--color-brand-primary-hover) text-white text-sm font-semibold border-0 cursor-pointer transition-colors"
-        >
-          <ShareOutlinedIcon sx={{ fontSize: 18 }} />
-          Share Room Link
-        </button>
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          {room.description && (
+            <section className={`${CARD} p-5`}>
+              <h2 className="mb-2 text-[15px] font-bold text-(--color-text-primary)">About</h2>
+              <p className="m-0 text-[14px] leading-relaxed wrap-break-word text-(--color-text-secondary)">{room.description}</p>
+            </section>
+          )}
 
-        {/* Clear Chat — wipes this participant's own view only, never
-            affects the shared room history for anyone else. */}
-        {confirmingClear ? (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-(--color-danger-light) border border-(--color-danger)">
-            <p className="flex-1 text-[13px] text-(--color-danger-text) m-0">
-              Clear all messages for you? This won&apos;t affect other members.
-            </p>
-            <button
-              onClick={() => setConfirmingClear(false)}
-              className="h-8 px-3 rounded-lg text-[12px] font-semibold text-(--color-text-secondary) bg-transparent border-0 cursor-pointer hover:bg-(--color-bg-surface-hover)"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={() => {
-                onClearChat();
-                setConfirmingClear(false);
-              }}
-              className="h-8 px-3 rounded-lg text-[12px] font-semibold text-white bg-(--color-danger) hover:bg-(--color-danger-hover) border-0 cursor-pointer"
-            >
-              Clear
-            </button>
-          </div>
-        ) : (
-          <button
-            onClick={() => setConfirmingClear(true)}
-            className="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-(--color-bg-surface) border border-(--color-border-default) hover:bg-(--color-bg-surface-hover) text-(--color-danger) text-sm font-semibold cursor-pointer transition-colors"
-          >
-            <DeleteSweepOutlinedIcon sx={{ fontSize: 18 }} />
-            Clear Chat
-          </button>
-        )}
-
-        {/* Description */}
-        {room.description && (
-          <div className="bg-(--color-bg-surface) border border-(--color-border-default) rounded-2xl p-6">
-            <h2 className="text-[15px] font-bold text-(--color-text-primary) mb-2">About</h2>
-            <p className="text-[14px] text-(--color-text-secondary) leading-relaxed">
-              {room.description}
-            </p>
-          </div>
-        )}
-
-        {/* Details */}
-        <div className="bg-(--color-bg-surface) border border-(--color-border-default) rounded-2xl p-6 flex flex-col gap-5">
-          <h2 className="text-[15px] font-bold text-(--color-text-primary)">Shop Details</h2>
-
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-(--color-text-hint) mb-1.5">
-              Address
-            </p>
-            <div className="bg-(--color-bg-page) border border-(--color-border-default) rounded-xl px-4 py-3">
-              <p className="text-[14px] text-(--color-text-primary) leading-relaxed">
+          <section className={`${CARD} p-5`}>
+            <h2 className="mb-3 text-[15px] font-bold text-(--color-text-primary)">Shop Details</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <InfoTile icon={<PlaceOutlinedIcon sx={{ fontSize: 18 }} />} label="Address" className="sm:col-span-2">
                 {room.address}
                 <br />
                 {room.city}, {room.state} – {room.pincode}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-(--color-brand-primary-light) flex items-center justify-center shrink-0">
-              <LocalPhoneOutlinedIcon sx={{ fontSize: 17, color: "var(--color-brand-primary)" }} />
-            </div>
-            <div>
-              <p className="text-[11px] text-(--color-text-hint) uppercase tracking-wide">Phone</p>
-              <a
-                href={`tel:${room.phoneNumber}`}
-                className="text-[14px] font-medium text-(--color-text-primary) hover:text-(--color-brand-primary) transition-colors"
-              >
-                {room.phoneNumber}
-              </a>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-(--color-brand-primary-light) flex items-center justify-center shrink-0">
-              <PeopleOutlinedIcon sx={{ fontSize: 17, color: "var(--color-brand-primary)" }} />
-            </div>
-            <div>
-              <p className="text-[11px] text-(--color-text-hint) uppercase tracking-wide">Members</p>
-              <p className="text-[14px] font-medium text-(--color-text-primary)">
-                {room.membersCount} people in this room
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-(--color-brand-primary-light) flex items-center justify-center shrink-0">
-              <CalendarTodayOutlinedIcon sx={{ fontSize: 16, color: "var(--color-brand-primary)" }} />
-            </div>
-            <div>
-              <p className="text-[11px] text-(--color-text-hint) uppercase tracking-wide">Created</p>
-              <p className="text-[14px] font-medium text-(--color-text-primary)">
+              </InfoTile>
+              <InfoTile icon={<LocalPhoneOutlinedIcon sx={{ fontSize: 18 }} />} label="Phone">
+                <a href={`tel:${room.phoneNumber}`} className="transition-colors hover:text-(--color-brand-primary)">
+                  {room.phoneNumber}
+                </a>
+              </InfoTile>
+              <InfoTile icon={<PeopleOutlinedIcon sx={{ fontSize: 18 }} />} label="Members">
+                {room.membersCount} {room.membersCount === 1 ? "person" : "people"} in this room
+              </InfoTile>
+              <InfoTile icon={<CalendarTodayOutlinedIcon sx={{ fontSize: 17 }} />} label="Created" className="sm:col-span-2">
                 {formatDate(room.createdAt)}
-              </p>
+              </InfoTile>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 

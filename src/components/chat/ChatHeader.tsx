@@ -1,3 +1,6 @@
+import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import Avatar from "@/components/ui/Avatar";
 import type { ChatTab, RoomDetails } from "./types";
 
@@ -7,51 +10,60 @@ interface ChatHeaderProps {
   onTabChange: (tab: ChatTab) => void;
 }
 
-const TABS: { id: ChatTab; label: string }[] = [
-  { id: "info", label: "Room Info" },
-  { id: "members", label: "Members" },
+const TABS: { id: ChatTab; label: string; Icon: typeof ForumOutlinedIcon }[] = [
+  { id: "chat", label: "Chat", Icon: ForumOutlinedIcon },
+  { id: "info", label: "Room Info", Icon: InfoOutlinedIcon },
+  { id: "members", label: "Members", Icon: PeopleOutlinedIcon },
 ];
 
 /** The one chat top bar, identical for the customer and shopkeeper room
- * views. Shop identity doubles as the way back to the message feed; the
- * tabs on the right swap the page's main content pane in place — no modal,
- * no navigation. */
+ * views. Shop identity on the left; a segmented control swaps the page's main
+ * content pane in place — no modal, no navigation. On a phone the control
+ * drops to its own full-width row so nothing is squeezed. */
 export default function ChatHeader({ room, activeTab, onTabChange }: ChatHeaderProps) {
   return (
-    <div className="h-16 bg-(--color-bg-surface) border-b border-(--color-border-default) px-5 flex items-center gap-4 shrink-0">
+    <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-(--color-border-default) bg-(--color-bg-surface) px-4 py-2.5 sm:px-5">
       <button
+        type="button"
         onClick={() => onTabChange("chat")}
         title="Back to chat"
-        className="flex items-center gap-3 bg-transparent border-0 cursor-pointer text-left shrink-0 min-w-0"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left sm:flex-none"
       >
-        <Avatar name={room.shopName} src={room.logoUrl} size="md" />
-        <div className="min-w-0">
-          <div className="text-[16px] font-bold text-(--color-text-primary) leading-tight truncate">
-            {room.shopName}
-          </div>
-          <div className="text-xs text-(--color-text-secondary) mt-0.5">
-            {room.membersCount} members
-          </div>
-        </div>
+        <Avatar name={room.shopName} src={room.logoUrl} size="lg" />
+        <span className="min-w-0">
+          <span className="block truncate text-[16px] leading-tight font-bold text-(--color-text-primary)">{room.shopName}</span>
+          <span className="mt-0.5 block truncate text-xs text-(--color-text-secondary)">
+            {room.membersCount} {room.membersCount === 1 ? "member" : "members"} · {room.category}
+          </span>
+        </span>
       </button>
 
-      <div className="flex-1" />
-
-      <div className="flex items-center gap-1 shrink-0">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => onTabChange(tab.id)}
-            className={`px-3 h-16 text-[13px] border-0 border-b-2 bg-transparent cursor-pointer transition-colors ${
-              activeTab === tab.id
-                ? "text-(--color-brand-primary) font-semibold border-(--color-brand-primary)"
-                : "text-(--color-text-secondary) border-transparent hover:text-(--color-text-primary)"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div
+        role="tablist"
+        aria-label="Room sections"
+        className="order-last flex w-full gap-1 rounded-xl bg-(--color-bg-page) p-1 sm:order-none sm:ml-auto sm:w-auto"
+      >
+        {TABS.map(({ id, label, Icon }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onTabChange(id)}
+              className={`flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 px-3 text-[13px] font-semibold whitespace-nowrap transition-colors sm:flex-none ${
+                active
+                  ? "bg-(--color-bg-surface) text-(--color-brand-primary) shadow-(--shadow-xs)"
+                  : "bg-transparent text-(--color-text-secondary) hover:text-(--color-text-primary)"
+              }`}
+            >
+              <Icon sx={{ fontSize: 16 }} />
+              {label}
+            </button>
+          );
+        })}
       </div>
-    </div>
+    </header>
   );
 }

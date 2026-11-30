@@ -29,7 +29,9 @@ export default function CustomerRoom({ room }: { room: RoomDetails }) {
   } = useRoomChat(room.roomId, "customer");
 
   return (
-    <div className="flex-1 flex flex-col bg-(--color-bg-page) min-w-0">
+    // min-h-0 matters: on a phone the page stacks the nav bar above this pane in a fixed-height
+    // column, and without it the pane grows to its content instead of letting the panels scroll.
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--color-bg-page)">
       <ChatHeader room={room} activeTab={activeTab} onTabChange={setActiveTab} />
 
       {activeTab === "chat" && (

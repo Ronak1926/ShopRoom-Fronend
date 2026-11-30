@@ -47,7 +47,7 @@ export default function MessageActions({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={`absolute top-0 ${isOwnMessage ? "right-full mr-1" : "left-full ml-1"} flex items-center gap-1 transition-opacity ${
+      className={`absolute -top-8 z-10 sm:top-0 ${isOwnMessage ? "right-0 sm:right-full sm:mr-1" : "left-0 sm:left-full sm:ml-1"} flex items-center gap-1 transition-opacity ${
         forceVisible || showPicker || showMenu
           ? "opacity-100"
           : "opacity-0 group-hover:opacity-100 focus-within:opacity-100"
