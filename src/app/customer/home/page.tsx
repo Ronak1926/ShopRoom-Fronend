@@ -39,7 +39,7 @@ export default function CustomerHome() {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [customerLat, setCustomerLat] = useState<number | null>(null);
   const [customerLng, setCustomerLng] = useState<number | null>(null);
-  const [customerName, setCustomerName] = useState("");
+  const [customerName, setCustomerName] = useState("Account");
   const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
   const activity = useCustomerActivity();
 
@@ -215,7 +215,7 @@ export default function CustomerHome() {
           activeChip={activeChip}
           onChipChange={setActiveChip}
           filterChips={filterChips}
-          customerName={customerName || "Account"}
+          customerName={customerName}
           onProfileClick={() => router.push("/customer/profile")}
         />
 
@@ -223,9 +223,6 @@ export default function CustomerHome() {
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4">
           {showHighlights && (
             <DiscoverHighlights
-              name={customerName}
-              shopsJoined={activity.status === "ready" ? activity.rooms.length : null}
-              unread={activity.status === "ready" ? activity.feed.unread : null}
               updates={activity.status === "ready" ? activity.feed.items.slice(0, 3) : []}
               rooms={rooms}
               joiningRoomId={joiningRoomId}

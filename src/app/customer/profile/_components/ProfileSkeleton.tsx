@@ -6,7 +6,7 @@ function CardSkeleton({ height }: { height: string }) {
 
 export default function ProfileSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-6xl" aria-busy="true" aria-label="Loading your profile">
+    <div className="mx-auto w-full max-w-(--width-content-max)" aria-busy="true" aria-label="Loading your profile">
       <div className="overflow-hidden rounded-2xl border border-(--color-border-default) bg-(--color-bg-surface)">
         <div className={`${block} h-28 rounded-none sm:h-32`} />
         <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-end sm:px-8">

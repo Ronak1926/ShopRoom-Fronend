@@ -98,7 +98,7 @@ export default function ShopkeeperBillingPage() {
       {loading ? (
         <BillingSkeleton />
       ) : billing ? (
-        <div className="mx-auto flex max-w-5xl flex-col gap-6">
+        <div className="mx-auto flex max-w-(--width-content-max) flex-col gap-6">
           <header>
             <h1 className="text-[26px] font-bold text-(--color-text-primary) sm:text-[28px]">Billing</h1>
             <p className="mt-1 text-[13.5px] text-(--color-text-secondary)">Your plan, what it includes, and your payments.</p>

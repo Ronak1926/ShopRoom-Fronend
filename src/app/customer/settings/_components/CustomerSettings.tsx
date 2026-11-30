@@ -26,7 +26,7 @@ export default function CustomerSettings() {
     <div className="flex h-dvh flex-col overflow-hidden bg-(--color-bg-page) text-(--color-text-primary) lg:flex-row">
       <Sidebar />
       <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto w-full max-w-6xl">
+        <div className="mx-auto w-full max-w-(--width-content-max)">
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-(--color-text-primary)">Settings</h1>
             <p className="mt-1 text-[14px] text-(--color-text-secondary)">Choose how and when shops reach you, and keep your account secure.</p>

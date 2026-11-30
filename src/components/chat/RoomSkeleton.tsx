@@ -15,12 +15,12 @@ export default function RoomSkeleton() {
         <div className={`${block} ml-auto hidden h-10 w-72 rounded-xl sm:block`} />
       </div>
       <div className="min-h-0 flex-1 overflow-hidden px-3 py-4 sm:px-5">
-        <div className="mx-auto w-full max-w-3xl">
+        <div className="mx-auto w-full max-w-(--width-content-max)">
           <ChatSkeleton />
         </div>
       </div>
       <div className="shrink-0 border-t border-(--color-border-default) bg-(--color-bg-surface) px-3 py-3 sm:px-5">
-        <div className={`${block} mx-auto h-11 w-full max-w-3xl rounded-2xl`} />
+        <div className={`${block} mx-auto h-11 w-full max-w-(--width-content-max) rounded-2xl`} />
       </div>
     </div>
   );

@@ -103,7 +103,7 @@ export default function MessageFeed({
 
   return (
     <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-(--color-bg-page)">
-      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-3 py-4 sm:px-5">
+      <div className="mx-auto flex min-h-full w-full max-w-(--width-content-max) flex-col px-3 py-4 sm:px-5">
         {loading && <ChatSkeleton />}
 
         {!loading && messages.length === 0 && (

@@ -98,7 +98,7 @@ export default function CustomerProfilePage() {
         {initialLoading ? (
           <ProfileSkeleton />
         ) : data ? (
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-(--width-content-max)">
             <ProfileHero
               fullName={data.fullName}
               email={data.email}

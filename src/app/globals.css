@@ -160,7 +160,9 @@
   --width-member-panel: 280px;
   --width-modal: 540px;
   --width-auth-card: 440px;
-  --width-content-max: 1100px;
+  /* Widest a signed-in page's content grows (use `mx-auto w-full max-w-(--width-content-max)`). It is only a
+     guard for ultra-wide monitors: on ordinary screens pages fill the space beside the sidebar. */
+  --width-content-max: 1920px;
   --height-input: 44px;
   --height-btn-sm: 32px;
   --height-btn-md: 40px;

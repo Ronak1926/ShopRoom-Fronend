@@ -65,7 +65,7 @@ export default function CustomerUpdatesPage() {
         ) : status === "error" ? (
           <p className="py-20 text-center text-(--color-text-secondary)">We couldn&apos;t load your updates. Please refresh and try again.</p>
         ) : (
-          <div className="mx-auto w-full max-w-5xl">
+          <div className="mx-auto w-full max-w-(--width-content-max)">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="text-2xl font-bold">Updates</h1>
@@ -119,7 +119,7 @@ export default function CustomerUpdatesPage() {
                     groups.map((group) => (
                       <section key={group.label} className="mb-6 last:mb-0">
                         <h2 className="mb-3 text-[12px] font-semibold tracking-wide text-(--color-text-hint) uppercase">{group.label}</h2>
-                        <ul className="flex flex-col gap-3">
+                        <ul className="grid items-start gap-3 2xl:grid-cols-2">
                           {group.items.map((item) => (
                             <UpdateCard key={item.sendId} item={item} logoUrl={logos.get(item.roomId) ?? null} onPlay={play} />
                           ))}

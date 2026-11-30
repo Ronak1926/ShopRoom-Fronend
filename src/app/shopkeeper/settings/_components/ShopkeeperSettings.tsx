@@ -19,7 +19,7 @@ const SHORTCUTS: { href: string; title: string; note: string; icon: ElementType 
 export default function ShopkeeperSettings() {
   return (
     <ShopkeeperShell>
-      <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      <div className="mx-auto flex max-w-(--width-content-max) flex-col gap-5">
         <div>
           <h1 className="text-[28px] font-bold text-(--color-text-primary)">Settings</h1>
           <p className="mt-1 text-[14px] text-(--color-text-secondary)">Your account, password and sessions.</p>
@@ -45,8 +45,10 @@ export default function ShopkeeperSettings() {
           ))}
         </ul>
 
-        <ChangePasswordCard role="shopkeeper" />
-        <SignOutEverywhereCard role="shopkeeper" />
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <ChangePasswordCard role="shopkeeper" />
+          <SignOutEverywhereCard role="shopkeeper" />
+        </div>
       </div>
     </ShopkeeperShell>
   );

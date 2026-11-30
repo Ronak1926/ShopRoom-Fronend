@@ -2,7 +2,7 @@ const block = "animate-pulse rounded bg-(--color-bg-surface-hover)";
 
 export default function UpdatesSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-5xl" aria-busy="true" aria-label="Loading updates">
+    <div className="mx-auto w-full max-w-(--width-content-max)" aria-busy="true" aria-label="Loading updates">
       <div className={`${block} mb-2 h-8 w-40`} />
       <div className={`${block} mb-6 h-4 w-72 max-w-full`} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">

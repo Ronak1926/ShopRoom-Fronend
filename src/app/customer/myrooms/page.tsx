@@ -94,7 +94,7 @@ export default function MyRoomsPage() {
         ) : load === "error" ? (
           <p className="py-20 text-center text-(--color-text-secondary)">We couldn&apos;t load your rooms. Please refresh and try again.</p>
         ) : (
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-(--width-content-max)">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="text-2xl font-bold">My Rooms</h1>
@@ -167,7 +167,7 @@ export default function MyRoomsPage() {
                     No shops match &ldquo;{query.trim()}&rdquo;.
                   </p>
                 ) : (
-                  <ul className="grid gap-4 md:grid-cols-2">
+                  <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                     {visible.map((room) => (
                       <JoinedRoomCard
                         key={room.roomId}

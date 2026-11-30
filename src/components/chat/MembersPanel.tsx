@@ -46,7 +46,7 @@ function formatDate(iso: string): string {
 
 function MembersSkeleton() {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading members">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-busy="true" aria-label="Loading members">
       {SKELETON_CARDS.map((i) => (
         <div key={i} className="flex items-center gap-3 rounded-2xl border border-(--color-border-default) bg-(--color-bg-surface) p-3.5">
           <div className={`${block} h-12 w-12 shrink-0 rounded-full`} />
@@ -134,7 +134,7 @@ export default function MembersPanel({ roomId, role, onlineCustomerIds }: Member
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-(--color-bg-page)">
       <div className="shrink-0 border-b border-(--color-border-default) bg-(--color-bg-surface)">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-(--width-content-max) flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="flex items-center gap-2 text-[15px] font-bold text-(--color-text-primary)">
               Members
@@ -166,7 +166,7 @@ export default function MembersPanel({ roomId, role, onlineCustomerIds }: Member
       </div>
 
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-        <div className="mx-auto w-full max-w-5xl p-4 sm:p-6">
+        <div className="mx-auto w-full max-w-(--width-content-max) p-4 sm:p-6">
           {loading && <MembersSkeleton />}
 
           {!loading && failed && (
@@ -189,7 +189,7 @@ export default function MembersPanel({ roomId, role, onlineCustomerIds }: Member
           )}
 
           {!loading && !failed && filtered.length > 0 && (
-            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {filtered.map((m) => {
                 const online = onlineIds.has(m.customerId);
                 return (

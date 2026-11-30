@@ -2,7 +2,7 @@ const BLOCK = "animate-pulse rounded bg-(--color-bg-surface-hover)";
 
 export default function BillingSkeleton() {
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6" aria-busy="true" aria-label="Loading billing">
+    <div className="mx-auto flex max-w-(--width-content-max) flex-col gap-6" aria-busy="true" aria-label="Loading billing">
       <div>
         <div className={`${BLOCK} h-8 w-40`} />
         <div className={`${BLOCK} mt-2 h-4 w-72`} />

@@ -45,7 +45,7 @@ export default function RoomInfoPanel({ room, onClearChat }: RoomInfoPanelProps)
 
   return (
     <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-(--color-bg-page)">
-      <div className="mx-auto grid w-full max-w-5xl gap-4 p-4 sm:p-6 lg:grid-cols-3 lg:items-start">
+      <div className="mx-auto grid w-full max-w-(--width-content-max) gap-4 p-4 sm:p-6 lg:grid-cols-3 lg:items-start">
         {/* Identity + actions */}
         <section className={`${CARD} overflow-hidden lg:col-span-1`}>
           <div className="h-20 bg-brand-gradient" />

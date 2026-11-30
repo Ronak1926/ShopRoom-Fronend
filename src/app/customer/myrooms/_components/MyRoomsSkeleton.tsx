@@ -2,11 +2,11 @@ const block = "animate-pulse rounded bg-(--color-bg-surface-hover)";
 
 export default function MyRoomsSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-6xl" aria-busy="true" aria-label="Loading your rooms">
+    <div className="mx-auto w-full max-w-(--width-content-max)" aria-busy="true" aria-label="Loading your rooms">
       <div className={`${block} mb-2 h-8 w-40`} />
       <div className={`${block} mb-6 h-4 w-56`} />
       <div className={`${block} mb-5 h-11 w-full rounded-lg`} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="rounded-2xl border border-(--color-border-default) bg-(--color-bg-surface)">
             <div className="flex gap-4 p-5">

@@ -99,7 +99,7 @@ export default function MessageBubble({
       )}
 
       <div
-        className={`group relative flex max-w-5/6 min-w-0 flex-col gap-1 sm:max-w-md ${
+        className={`group relative flex max-w-5/6 min-w-0 flex-col gap-1 sm:max-w-md lg:max-w-xl ${
           isOwnMessage ? "items-end" : "items-start"
         }`}
         onClick={() => setMobileActionsOpen((v) => !v)}
