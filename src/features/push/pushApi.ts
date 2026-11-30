@@ -5,6 +5,7 @@
  */
 
 import { apiClient } from "@/utils/apiClient";
+import { shareInFlight } from "@/utils/sharedRequest";
 import type { NotificationDesign, RenderContext } from "@/features/notifications/types";
 
 interface Envelope<T> {
@@ -67,6 +68,8 @@ export interface Feed {
 
 /** The customer's recent notifications, newest first. */
 export async function getFeed(): Promise<Feed> {
-  const { data } = await apiClient.get<Envelope<Feed>>("/api/notifications/feed");
-  return data.data;
+  return shareInFlight("customer-feed", async () => {
+    const { data } = await apiClient.get<Envelope<Feed>>("/api/notifications/feed");
+    return data.data;
+  });
 }

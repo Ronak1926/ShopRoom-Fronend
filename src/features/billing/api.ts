@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from "@/utils/apiClient";
+import { shareInFlight } from "@/utils/sharedRequest";
 import { runCheckout, type CheckoutOrder } from "./checkout";
 
 export type PlanId = "1m" | "2m" | "3m";
@@ -23,8 +24,10 @@ export interface Billing {
 }
 
 export async function fetchBilling(): Promise<Billing> {
-  const { data } = await apiClient.get<{ data: Billing }>("/api/shopkeeper/billing");
-  return data.data;
+  return shareInFlight("shopkeeper-billing", async () => {
+    const { data } = await apiClient.get<{ data: Billing }>("/api/shopkeeper/billing");
+    return data.data;
+  });
 }
 
 /**

@@ -84,6 +84,8 @@ const PUBLIC_ASSET_SOURCES = ["/:file([^/]+\\.(?:png|jpg|webp|svg|ico))", "/indu
 const PUBLIC_ASSET_CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 
 const nextConfig: NextConfig = {
+  // Lets a production build be made beside a running dev server without overwriting its .next folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactCompiler: true,
   poweredByHeader: false,
   async headers() {

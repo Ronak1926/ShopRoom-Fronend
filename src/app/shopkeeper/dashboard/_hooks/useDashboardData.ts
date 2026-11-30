@@ -131,12 +131,12 @@ export function joinTrend(members: RoomMember[], days: number): { count: number;
 }
 
 /**
- * Everything the dashboard draws.
+ * Everything the dashboard draws, requested in one wave.
  *
- * Shop, profile and designs go out together; the member list needs the room id
- * from the first wave, and is worth the extra round trip because it carries
- * every member with a distance from the shop — which is what makes the audience
- * figures exact rather than sampled.
+ * The member list carries every member with a distance from the shop, which is
+ * what makes the audience figures exact rather than sampled. It asks for the
+ * shopkeeper's own room as "mine", so it does not have to wait for the room id
+ * from the dashboard answer.
  */
 export function useDashboardData() {
   const router = useRouter();
@@ -153,19 +153,16 @@ export function useDashboardData() {
 
     setLoading(true);
     try {
-      const [dashboard, profile, designs, drafts] = await Promise.all([
+      const [dashboard, profile, designs, drafts, roomMembers] = await Promise.all([
         apiClient.get<DashboardResponse>("/api/shop/dashboard"),
         apiClient.get<ProfileResponse>("/api/shop/profile"),
         listDesigns({ archived: false, limit: 6 }),
         listDesigns({ archived: false, status: "DRAFT", limit: 1 }),
+        apiClient.get<RoomMembersResponse>("/api/rooms/mine/members"),
       ]);
 
       const room = dashboard.data.room;
-      let members: RoomMember[] = [];
-      if (room) {
-        const roomMembers = await apiClient.get<RoomMembersResponse>(`/api/rooms/${room.roomId}/members`);
-        members = roomMembers.data.members;
-      }
+      const members: RoomMember[] = roomMembers.data.members;
 
       setData({
         shopName: dashboard.data.shop.shopName,

@@ -9,7 +9,7 @@ import TwitterIcon from "@mui/icons-material/Twitter";
 import YouTubeIcon from "@mui/icons-material/YouTube";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import { fadeUp, VIEWPORT } from "./motion";
-import NewsletterForm from "./NewsletterForm";
+import LazyNewsletterForm from "./LazyNewsletterForm";
 
 const COLUMNS = [
   {
@@ -128,7 +128,7 @@ export default function Footer() {
             </p>
           </div>
           <div className="w-full md:w-[360px]">
-            <NewsletterForm />
+            <LazyNewsletterForm />
           </div>
         </div>
 

@@ -12,12 +12,15 @@ import {
   Roboto,
 } from "next/font/google";
 import localFont from "next/font/local";
+import { preconnect } from "react-dom";
 import "./globals.css";
 
-import { Providers } from "../store/Providers";
+import BackendWarmup from "../components/BackendWarmup";
 import ClientErrorReporter from "../components/ClientErrorReporter";
 import { shareTags } from "../lib/seo";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/site";
+import { API_BASE_URL } from "../constants/api";
+import { TOKEN_MODE } from "../utils/sessionMode";
 
 // Only the app's own text face (Manrope) is preloaded. Monospace is a small corner of a few
 // screens, and the notification fonts below are needed only when a banner is drawn: they
@@ -102,6 +105,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Opens the connection to the API (DNS, TCP, TLS) while the page itself is still loading, so the first data
+  // request does not pay for it. Requests with cookies and requests without them use separate connections, so
+  // the hint has to match how the web app calls: with a cookie normally, without one in token mode.
+  preconnect(API_BASE_URL, { crossOrigin: TOKEN_MODE ? "anonymous" : "use-credentials" });
+
   return (
     <html
       lang="en"
@@ -115,7 +123,8 @@ export default function RootLayout({
       */}
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ClientErrorReporter />
-        <Providers>{children}</Providers>
+        <BackendWarmup />
+        {children}
       </body>
     </html>
   );
