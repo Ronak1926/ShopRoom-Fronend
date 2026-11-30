@@ -9,6 +9,10 @@ import DiscoverTopBar from "./_components/DiscoverTopBar";
 import DiscoverHeader from "./_components/DiscoverHeader";
 import RoomsGrid from "./_components/RoomsGrid";
 import DiscoverSidebar from "./_components/DiscoverSidebar";
+import DiscoverHighlights from "./_components/DiscoverHighlights";
+import { useCustomerActivity } from "@/hooks/useCustomerActivity";
+import { requestReplay } from "@/features/push/tapLink";
+import type { FeedItem } from "@/features/push/pushApi";
 import type {
   DiscoverResponse,
   RoomCard,
@@ -35,8 +39,9 @@ export default function CustomerHome() {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [customerLat, setCustomerLat] = useState<number | null>(null);
   const [customerLng, setCustomerLng] = useState<number | null>(null);
-  const [customerName, setCustomerName] = useState("Account");
+  const [customerName, setCustomerName] = useState("");
   const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
+  const activity = useCustomerActivity();
 
   // Guard: redirect to login if no token
   useEffect(() => {
@@ -186,6 +191,14 @@ export default function CustomerHome() {
 
   const filterChips = ["All", ...categories, "Trending"];
 
+  function playUpdate(item: FeedItem) {
+    requestReplay({ sendId: item.sendId, receiptToken: item.receiptToken });
+    activity.markRead(item.sendId);
+  }
+
+  // The highlights are for the front page of Discover: no search, no category, the default order.
+  const showHighlights = activeChip === "All" && sort === "nearest" && !debouncedQuery.trim() && page === 0 && !loading;
+
   function showPopular() {
     setActiveChip("All");
     setSort("popular");
@@ -202,12 +215,25 @@ export default function CustomerHome() {
           activeChip={activeChip}
           onChipChange={setActiveChip}
           filterChips={filterChips}
-          customerName={customerName}
+          customerName={customerName || "Account"}
           onProfileClick={() => router.push("/customer/profile")}
         />
 
         {/* Room Grid Area */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4">
+          {showHighlights && (
+            <DiscoverHighlights
+              name={customerName}
+              shopsJoined={activity.status === "ready" ? activity.rooms.length : null}
+              unread={activity.status === "ready" ? activity.feed.unread : null}
+              updates={activity.status === "ready" ? activity.feed.items.slice(0, 3) : []}
+              rooms={rooms}
+              joiningRoomId={joiningRoomId}
+              onJoin={handleJoinRoom}
+              onPlay={playUpdate}
+            />
+          )}
+
           <DiscoverHeader
             categories={categories}
             activeChip={activeChip}

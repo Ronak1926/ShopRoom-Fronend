@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ExploreOutlinedIcon from "@mui/icons-material/ExploreOutlined";
+import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
 import FavoriteBorderOutlinedIcon from "@mui/icons-material/FavoriteBorderOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { id: "discover", label: "Discover", href: "/customer/home", Icon: ExploreOutlinedIcon },
   { id: "map", label: "Map", href: "/customer/map", Icon: MapOutlinedIcon },
   { id: "myrooms", label: "My Rooms", href: "/customer/myrooms", Icon: FavoriteBorderOutlinedIcon },
+  { id: "updates", label: "Updates", href: "/customer/updates", Icon: NotificationsNoneOutlinedIcon },
   { id: "profile", label: "Profile", href: "/customer/profile", Icon: PersonOutlinedIcon },
   { id: "settings", label: "Settings", href: "/customer/settings", Icon: SettingsOutlinedIcon },
 ] as const;

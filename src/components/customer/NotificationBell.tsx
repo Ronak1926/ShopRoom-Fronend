@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import { getFeed, type Feed } from "@/features/push/pushApi";
 import { requestReplay } from "@/features/push/tapLink";
@@ -124,6 +125,13 @@ export default function NotificationBell() {
               ))}
             </ul>
           )}
+          <Link
+            href="/customer/updates"
+            onClick={() => setOpen(false)}
+            className="block border-t border-(--color-border-default) px-4 py-3 text-center text-[13px] font-semibold text-(--color-text-link) transition-colors hover:bg-(--color-bg-page)"
+          >
+            See all updates
+          </Link>
         </div>
       )}
     </div>

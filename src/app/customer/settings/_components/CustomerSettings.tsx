@@ -10,6 +10,9 @@ import { useAppDispatch } from "@/hooks/redux";
 import { hydrateToken } from "@/features/auth/authSlice";
 import { unregisterCurrentDevice } from "@/features/push/pushDevice";
 import { getCookie } from "@/utils/cookieUtils";
+import NotificationPreferencesCard from "./NotificationPreferencesCard";
+import ShopNotificationsCard from "./ShopNotificationsCard";
+import DevicesCard from "./DevicesCard";
 
 export default function CustomerSettings() {
   const router = useRouter();
@@ -22,15 +25,25 @@ export default function CustomerSettings() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-(--color-bg-page) text-(--color-text-primary) lg:flex-row">
       <Sidebar />
-      <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="mx-auto flex max-w-2xl flex-col gap-5">
-          <div>
+      <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto w-full max-w-6xl">
+          <div className="mb-6">
             <h1 className="text-2xl font-bold text-(--color-text-primary)">Settings</h1>
-            <p className="mt-1 text-sm text-(--color-text-secondary)">Notifications, password and sessions.</p>
+            <p className="mt-1 text-[14px] text-(--color-text-secondary)">Choose how and when shops reach you, and keep your account secure.</p>
           </div>
-          <PushNotificationsCard />
-          <ChangePasswordCard role="customer" onTokenRefreshed={() => dispatch(hydrateToken())} />
-          <SignOutEverywhereCard role="customer" onBeforeSignOut={unregisterCurrentDevice} />
+
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-6">
+              <NotificationPreferencesCard />
+              <ShopNotificationsCard />
+            </div>
+            <div className="flex min-w-0 flex-col gap-6">
+              <PushNotificationsCard />
+              <DevicesCard />
+              <ChangePasswordCard role="customer" onTokenRefreshed={() => dispatch(hydrateToken())} />
+              <SignOutEverywhereCard role="customer" onBeforeSignOut={unregisterCurrentDevice} />
+            </div>
+          </div>
         </div>
       </div>
     </div>
