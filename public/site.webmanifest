@@ -1,7 +1,7 @@
 {
   "name": "CounterCircle",
   "short_name": "CounterCircle",
-  "description": "Discover local shops, get real-time stock alerts, and stay ahead of the rush.",
+  "description": "Open a room for your shop, invite customers with a link, chat with them, and send animated notifications about new arrivals, offers and restocks.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f1117",

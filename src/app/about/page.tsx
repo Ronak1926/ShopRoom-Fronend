@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import NotificationsActiveOutlinedIcon from "@mui/icons-material/NotificationsActiveOutlined";
 import PublicPage from "@/components/public/PublicPage";
 
-export const metadata: Metadata = {
-  title: "About CounterCircle",
-  description: "CounterCircle brings local shops and the people who shop there closer together.",
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "About Us: Helping Local Shops Reach Customers",
+  description: "CounterCircle brings local shops and the people who shop there closer together, with rooms, chat and animated notifications.",
+  path: "/about",
+});
 
 const PILLARS = [
   {

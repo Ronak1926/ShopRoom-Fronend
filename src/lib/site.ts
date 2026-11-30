@@ -5,6 +5,9 @@ export const SITE_NAME = "CounterCircle";
 
 export const SITE_TAGLINE = "Bring your shop closer to your customers";
 
+/** The home page title and the default for any page that does not set its own. */
+export const SITE_TITLE = `${SITE_NAME} — Chat Rooms & Notifications for Local Shops`;
+
 export const SITE_DESCRIPTION =
   "Open a room for your shop, invite customers with a link, chat with them, and send animated notifications about new arrivals, offers and restocks.";
 

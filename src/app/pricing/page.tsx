@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import PublicPage from "@/components/public/PublicPage";
 import Pricing from "../_components/Pricing";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description: "CounterCircle is free for customers. Shopkeepers pay once for 1, 2 or 3 months, with no automatic renewal.",
-  alternates: { canonical: "/pricing" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Pricing: Pay Once for 1, 2 or 3 Months",
+  description: "Simple one-time plans for shopkeepers: pay once for 1, 2 or 3 months, with no automatic renewal. CounterCircle is free for customers.",
+  path: "/pricing",
+});
 
 export default function PricingPage() {
   return (

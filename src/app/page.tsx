@@ -15,17 +15,14 @@ import MotionProvider from "./_components/MotionProvider";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqData, organizationData } from "@/components/seo/structuredData";
 import { FAQS } from "./_components/faqData";
+import { shareTags } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "CounterCircle — Bring Your Shop Closer to Your Customers",
-  description:
-    "Create your own room, invite customers, share updates, and grow your business together on CounterCircle — the platform built for local shopkeepers.",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    url: "/",
-  },
+  title: { absolute: SITE_TITLE },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  ...shareTags({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/" }),
 };
 
 export default function LandingPage() {

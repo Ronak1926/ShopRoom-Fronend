@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   DM_Sans,
   Geist_Mono,
@@ -16,7 +16,8 @@ import "./globals.css";
 
 import { Providers } from "../store/Providers";
 import ClientErrorReporter from "../components/ClientErrorReporter";
-import { SITE_URL } from "../lib/site";
+import { shareTags } from "../lib/seo";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "../lib/site";
 
 // Only the app's own text face (Manrope) is preloaded. Monospace is a small corner of a few
 // screens, and the notification fonts below are needed only when a banner is drawn: they
@@ -46,30 +47,34 @@ const notifDmSans = DM_Sans({ variable: "--font-notif-dm-sans", subsets: ["latin
 const notifPlusJakarta = Plus_Jakarta_Sans({ variable: "--font-notif-plus-jakarta-sans", subsets: ["latin"], preload: false });
 
 
+export const viewport: Viewport = {
+  themeColor: "#4329bb",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "CounterCircle",
+  applicationName: SITE_NAME,
   title: {
-    default: "CounterCircle — Your Neighbourhood Shop, Delivered to Your Feed",
-    template: "%s | CounterCircle",
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "CounterCircle connects customers to their favourite local shops — real-time stock updates, personalised alerts, and hyper-local discovery. No algorithms, just your street.",
+  description: SITE_DESCRIPTION,
   keywords: [
-    "local shop discovery",
-    "neighbourhood shops",
-    "hyperlocal shopping",
-    "shop stock alerts",
-    "local business platform",
-    "shopkeeper app",
     "CounterCircle",
-    "near me shops",
-    "real-time stock updates",
-    "local retail",
+    "shop chat room",
+    "customer chat for shops",
+    "shop notifications",
+    "animated notifications",
+    "invite customers with a link",
+    "new arrivals and offers alerts",
+    "restock alerts",
+    "local shop app",
+    "shopkeeper app",
+    "local business marketing",
   ],
-  authors: [{ name: "CounterCircle", url: SITE_URL }],
-  creator: "CounterCircle",
-  publisher: "CounterCircle",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   robots: {
     index: true,
     follow: true,
@@ -81,21 +86,9 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: SITE_URL,
-    siteName: "CounterCircle",
-    title: "CounterCircle — Your Neighbourhood Shop, Delivered to Your Feed",
-    description:
-      "Discover local shops, get real-time stock alerts, and stay ahead of the rush. CounterCircle is the hyper-local platform built for physical retail.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "CounterCircle — Your Neighbourhood Shop, Delivered to Your Feed",
-    description:
-      "Discover local shops, get real-time stock alerts, and stay ahead of the rush.",
-  },
+  // Pages that do not set their own openGraph/twitter (signed-in areas, error pages) inherit these.
+  // The URL is left out on purpose: inheriting it would make every such page claim to be the home page.
+  ...shareTags({ title: SITE_TITLE, description: SITE_DESCRIPTION }),
   manifest: "/site.webmanifest",
   category: "shopping",
 };

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import PublicPage from "@/components/public/PublicPage";
@@ -7,11 +8,11 @@ import { faqData } from "@/components/seo/structuredData";
 import HelpCenter from "./_components/HelpCenter";
 import { HELP_GROUPS } from "./_content";
 
-export const metadata: Metadata = {
-  title: "Help Center",
-  description: "Answers to common questions for CounterCircle customers and shopkeepers.",
-  alternates: { canonical: "/help" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Help Center: Guides for Customers and Shopkeepers",
+  description: "Answers to common questions about joining a shop's room, notifications, plans, payments and your account.",
+  path: "/help",
+});
 
 export default function HelpPage() {
   return (

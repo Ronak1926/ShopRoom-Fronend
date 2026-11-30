@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import PublicPage from "@/components/public/PublicPage";
 import ContactForm from "./_components/ContactForm";
 import ContactDetails from "./_components/ContactDetails";
 
-export const metadata: Metadata = {
-  title: "Contact us",
-  description: "Send the CounterCircle team a message.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Us: Questions, Feedback and Support",
+  description: "Questions about your room, your plan or an invite link? Send the CounterCircle team a message and we'll reply by email.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
