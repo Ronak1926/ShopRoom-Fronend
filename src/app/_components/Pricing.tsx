@@ -5,7 +5,7 @@ import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import { SPRING, VIEWPORT } from "./motion";
 import SectionHeader from "./ui/SectionHeader";
 import AnimatedButton from "./ui/AnimatedButton";
-import { COMMON_PERKS, PLAN_OFFERS } from "@/features/billing/plans";
+import { COMMON_PERKS, PLAN_END_POINTS, PLAN_OFFERS } from "@/features/billing/plans";
 
 type Feature = { text: string; distinct: boolean };
 
@@ -130,6 +130,21 @@ export default function Pricing() {
         <p className="text-center text-[13px] text-(--color-text-hint) mt-10">
           One-time payment through Razorpay · No automatic renewal · Renew whenever you like
         </p>
+
+        <div className="mx-auto mt-12 max-w-[860px] rounded-3xl border border-(--color-border-default) bg-(--color-bg-page) p-7 sm:p-8">
+          <h3 className="text-[18px] font-bold text-(--color-text-primary)">What happens when your plan ends?</h3>
+          <p className="mt-1 text-[14px] text-(--color-text-secondary)">Your customers stay in your room. Here is exactly what pauses and what doesn&apos;t.</p>
+          <ul className="mt-5 flex flex-col gap-3.5">
+            {PLAN_END_POINTS.map((point) => (
+              <li key={point} className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--color-brand-primary-light)">
+                  <CheckRoundedIcon sx={{ fontSize: 13, color: "var(--color-brand-primary)" }} />
+                </span>
+                <span className="text-[14px] leading-relaxed text-(--color-text-secondary)">{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

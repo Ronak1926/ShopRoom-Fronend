@@ -86,16 +86,8 @@ export default function CommunitySection() {
                 <p className="text-[14px] font-bold text-(--color-text-primary) leading-tight">
                   Sharma General Store
                 </p>
-                <p className="text-[12px] text-(--color-text-hint) flex items-center gap-1.5">
-                  <span className="relative flex w-2 h-2">
-                    <m.span
-                      animate={{ scale: [1, 1.8], opacity: [0.6, 0] }}
-                      transition={{ duration: 1.6, repeat: Infinity }}
-                      className="absolute inset-0 rounded-full bg-(--color-status-online)"
-                    />
-                    <span className="relative w-2 h-2 rounded-full bg-(--color-status-online)" />
-                  </span>
-                  12 online now
+                <p className="text-[12px] text-(--color-text-hint)">
+                  Example conversation
                 </p>
               </div>
               <div className="flex -space-x-2">

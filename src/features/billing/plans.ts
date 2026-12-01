@@ -29,6 +29,19 @@ export const COMMON_PERKS = [
   "Delivery, open and tap analytics",
 ];
 
+/**
+ * What happens to a shop when its plan runs out, as the API behaves (the plan is checked only when
+ * notifications are sent or scheduled; chat, joining, sign-in and stored data never look at it, and no
+ * job deletes an expired shop; see billing.http.integration.test.ts). The pricing section and the FAQ
+ * both print this, so the two can never disagree.
+ */
+export const PLAN_END_POINTS = [
+  "Your room, invite link, members and chat history stay exactly as they are, and your customers can keep chatting.",
+  "You can still sign in and see your data, designs, member list and billing.",
+  "Only sending and scheduling notifications pauses. A scheduled notification that comes due while your plan has ended is not sent; the rest of that schedule carries on once you renew.",
+  "Renew from Billing whenever you like. If your plan is still running, the new time is added after its end date; if it has already ended, the new plan starts the day you pay.",
+];
+
 export const PLAN_OFFERS: PlanOffer[] = [
   {
     id: "1m",

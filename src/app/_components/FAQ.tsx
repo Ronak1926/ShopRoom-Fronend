@@ -1,76 +1,46 @@
-"use client";
-
-import { useState } from "react";
-import { m, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
-import { fadeUp, staggerContainer, VIEWPORT, SPRING } from "./motion";
 import SectionHeader from "./ui/SectionHeader";
 import { FAQS } from "./faqData";
 
+/**
+ * Every answer is in the page itself: each question is a native <details> that starts open, so the
+ * answers are visible without a click, readable without JavaScript and by search engines, and
+ * still collapsible. (They used to mount only when opened, so most were not in the page at all.)
+ */
 export default function FAQ() {
-  const [open, setOpen] = useState<number | null>(0);
-
   return (
     <section id="faq" className="w-full bg-(--color-bg-page) py-24 px-6">
       <div className="max-w-[760px] mx-auto">
         <SectionHeader
           eyebrow="FAQ"
           title="Frequently asked questions"
-          subtitle="Everything you need to know about CounterCircle."
+          subtitle="Straight answers on cost, your data, and what happens when a plan ends."
           className="mb-12"
         />
 
-        <m.ul
-          variants={staggerContainer(0.06)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT}
-          className="flex flex-col gap-3"
-        >
-          {FAQS.map(({ question, answer }, i) => {
-            const isOpen = open === i;
-            return (
-              <m.li
-                key={question}
-                variants={fadeUp}
-                className="rounded-2xl bg-(--color-bg-surface) border border-(--color-border-default) overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left cursor-pointer"
-                >
-                  <span className="text-[15px] font-semibold text-(--color-text-primary)">
-                    {question}
-                  </span>
-                  <m.span
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={SPRING}
-                    className="shrink-0 text-(--color-brand-primary)"
-                  >
+        <ul className="flex flex-col gap-3">
+          {FAQS.map(({ question, answer, more }) => (
+            <li key={question}>
+              <details open className="group rounded-2xl bg-(--color-bg-surface) border border-(--color-border-default) overflow-hidden">
+                <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-left [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-[15px] font-semibold text-(--color-text-primary)">{question}</h3>
+                  <span className="shrink-0 text-(--color-brand-primary) transition-transform duration-200 group-open:rotate-180">
                     <ExpandMoreRoundedIcon />
-                  </m.span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <m.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                      className="overflow-hidden"
-                    >
-                      <p className="px-6 pb-5 text-[14px] text-(--color-text-secondary) leading-relaxed">
-                        {answer}
-                      </p>
-                    </m.div>
+                  </span>
+                </summary>
+                <div className="px-6 pb-5">
+                  <p className="text-[14px] text-(--color-text-secondary) leading-relaxed">{answer}</p>
+                  {more && (
+                    <Link href={more.href} className="mt-3 inline-block text-[13px] font-semibold text-(--color-text-link) hover:underline">
+                      {more.label}
+                    </Link>
                   )}
-                </AnimatePresence>
-              </m.li>
-            );
-          })}
-        </m.ul>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
