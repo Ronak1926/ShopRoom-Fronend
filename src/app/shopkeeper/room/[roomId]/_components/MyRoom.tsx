@@ -72,7 +72,7 @@ export default function MyRoom({ room }: MyRoomProps) {
         </>
       )}
 
-      {activeTab === "info" && <RoomInfoPanel room={room} onClearChat={clearChat} />}
+      {activeTab === "info" && <RoomInfoPanel room={room} onClearChat={clearChat} audience="shopkeeper" />}
 
       {activeTab === "members" && (
         <MembersPanel roomId={room.roomId} role="shopkeeper" onlineCustomerIds={onlineCustomerIds} />

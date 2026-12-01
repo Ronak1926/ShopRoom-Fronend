@@ -162,7 +162,7 @@ export default function ShopkeeperDashboard() {
           )}
 
       {showShare && data?.inviteLink && (
-        <ShareModal inviteLink={data.inviteLink} onClose={() => setShowShare(false)} />
+        <ShareModal inviteLink={data.inviteLink} shopName={data.shopName} audience="shopkeeper" posterHref="/shopkeeper/poster" onClose={() => setShowShare(false)} />
       )}
     </ShopkeeperShell>
   );

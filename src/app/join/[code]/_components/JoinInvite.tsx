@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
@@ -11,10 +11,14 @@ import Avatar from "@/components/ui/Avatar";
 import { apiClient } from "@/utils/apiClient";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { deleteCookie } from "@/utils/cookieUtils";
+import OfferBanner from "./OfferBanner";
+import SignedOutActions from "./SignedOutActions";
 
 interface InvitePreview {
   shop: { shopName: string; category: string; description: string | null; logoUrl: string | null; address: string; city: string };
   membersCount: number;
+  /** What joining earns; absent from an API that does not have welcome offers yet. */
+  offer?: { title: string; validDays: number } | null;
 }
 
 type Load = { kind: "loading" } | { kind: "ready"; preview: InvitePreview } | { kind: "invalid" } | { kind: "error" };
@@ -50,7 +54,11 @@ function Skeleton() {
   );
 }
 
-export default function JoinInvite({ code }: { code: string }) {
+/**
+ * `autoJoin` is set when someone signed up from this invite and has just come back: they already said they
+ * want in, so the page joins for them instead of asking again.
+ */
+export default function JoinInvite({ code, autoJoin }: { code: string; autoJoin: boolean }) {
   const router = useRouter();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const cookieSession = useAuthSession();
@@ -88,6 +96,16 @@ export default function JoinInvite({ code }: { code: string }) {
     }
   }
 
+  const autoJoined = useRef(false);
+  const readyToAutoJoin = autoJoin && load.kind === "ready" && session === "customer";
+  useEffect(() => {
+    if (!readyToAutoJoin || autoJoined.current) return;
+    autoJoined.current = true;
+    void join();
+    // join only reads the invite code and the router, which are fixed for this page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readyToAutoJoin]);
+
   if (load.kind === "loading" || session === null) return <Skeleton />;
 
   if (load.kind !== "ready") {
@@ -109,8 +127,9 @@ export default function JoinInvite({ code }: { code: string }) {
     );
   }
 
-  const { shop, membersCount } = load.preview;
-  const next = encodeURIComponent(`/join/${code}`);
+  const { shop, membersCount, offer } = load.preview;
+  // Coming back from sign-up they join straight away (see `autoJoin`).
+  const next = encodeURIComponent(`/join/${code}?autojoin=1`);
 
   return (
     <Shell>
@@ -131,6 +150,7 @@ export default function JoinInvite({ code }: { code: string }) {
           </span>
         </div>
         {shop.description && <p className="mt-4 text-[14px] leading-relaxed text-(--color-auth-ink-muted)">{shop.description}</p>}
+        {offer && <OfferBanner title={offer.title} validDays={offer.validDays} />}
       </div>
 
       <div className="mt-7 flex flex-col gap-3">
@@ -151,22 +171,14 @@ export default function JoinInvite({ code }: { code: string }) {
           </button>
         )}
 
-        {session === "none" && (
-          <>
-            <Link
-              href={`/customer/login?next=${next}`}
-              className="flex h-13 w-full items-center justify-center rounded-lg bg-(--color-auth-primary) text-[15px] font-bold text-white transition-colors hover:bg-(--color-brand-primary-active)"
-            >
-              Log in to join
-            </Link>
-            <Link
-              href={`/customer/signup?next=${next}`}
-              className="flex h-13 w-full items-center justify-center rounded-lg border border-(--color-border-default) text-[15px] font-bold text-(--color-auth-ink) transition-colors hover:bg-(--color-bg-surface-hover)"
-            >
-              Create an account
-            </Link>
-          </>
-        )}
+        {session === "none" &&
+          (joining ? (
+            <p role="status" className="rounded-lg bg-(--color-brand-primary-light) px-3 py-3 text-center text-[14px] font-semibold text-(--color-auth-primary)">
+              Signed in. Joining {shop.shopName}…
+            </p>
+          ) : (
+            <SignedOutActions next={next} onGoogleSignedIn={() => void join()} />
+          ))}
 
         {session === "shopkeeper" && (
           <p className="rounded-lg bg-(--color-brand-alert-light) px-3 py-2.5 text-center text-[13px] text-(--color-brand-alert-text)">

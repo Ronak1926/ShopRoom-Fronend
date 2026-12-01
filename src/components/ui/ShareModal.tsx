@@ -1,14 +1,15 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import ShareButtons from "./ShareButtons";
 
-interface ShareModalProps {
+interface ShareModalProps extends Pick<ComponentProps<typeof ShareButtons>, "shopName" | "audience" | "posterHref"> {
   inviteLink: string;
   onClose: () => void;
 }
 
-export default function ShareModal({ inviteLink, onClose }: ShareModalProps) {
+export default function ShareModal({ inviteLink, onClose, shopName, audience, posterHref }: ShareModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
@@ -36,7 +37,7 @@ export default function ShareModal({ inviteLink, onClose }: ShareModalProps) {
           </button>
         </div>
 
-        <ShareButtons inviteLink={inviteLink} />
+        <ShareButtons inviteLink={inviteLink} shopName={shopName} audience={audience} posterHref={posterHref} />
       </div>
     </div>
   );

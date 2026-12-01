@@ -7,6 +7,7 @@ import { inviteDescription, inviteTitle } from "./_utils/inviteShare";
 
 interface PageProps {
   params: Promise<{ code: string }>;
+  searchParams: Promise<{ autojoin?: string }>;
 }
 
 const FALLBACK_TITLE = `Join a shop's room on ${SITE_NAME}`;
@@ -30,7 +31,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function JoinPage({ params }: PageProps) {
+export default async function JoinPage({ params, searchParams }: PageProps) {
   const { code } = await params;
-  return <JoinInvite code={code} />;
+  const { autojoin } = await searchParams;
+  return <JoinInvite code={code} autoJoin={autojoin === "1"} />;
 }

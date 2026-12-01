@@ -1,11 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
+import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
+import { shareMessage, whatsappUrl, type ShareContext } from "@/features/share/shareMessage";
 
 interface ShareButtonsProps {
   inviteLink: string;
+  /** Names the shop in the message that goes out with the link. */
+  shopName?: string | null;
+  /** Who is sharing; it decides the wording. A shopkeeper invites customers, a customer tells a friend. */
+  audience?: ShareContext["audience"];
+  /** Shopkeepers only: where the printable counter poster lives. Shown as a link under the share buttons. */
+  posterHref?: string;
 }
 
 /**
@@ -15,9 +24,10 @@ interface ShareButtonsProps {
  * used from the dashboard's own Quick Actions) wraps this exact content in
  * its own overlay chrome.
  */
-export default function ShareButtons({ inviteLink }: ShareButtonsProps) {
+export default function ShareButtons({ inviteLink, shopName, audience = "shopkeeper", posterHref }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   const [igCopied, setIgCopied] = useState(false);
+  const message = shareMessage({ audience, shopName, link: inviteLink });
 
   async function handleCopy() {
     try {
@@ -47,8 +57,8 @@ export default function ShareButtons({ inviteLink }: ShareButtonsProps) {
   async function handleNativeShare() {
     try {
       await navigator.share({
-        title: "Join my CounterCircle",
-        text: "Join my shop's room on CounterCircle to get stock alerts and new arrivals!",
+        title: shopName ? `Join ${shopName} on CounterCircle` : "Join a shop on CounterCircle",
+        text: message.slice(0, message.lastIndexOf("\n")),
         url: inviteLink,
       });
     } catch {
@@ -92,7 +102,7 @@ export default function ShareButtons({ inviteLink }: ShareButtonsProps) {
       <div className="flex gap-3">
         {/* WhatsApp */}
         <a
-          href={`https://wa.me/?text=${encodeURIComponent(`Hey! Join my shop on CounterCircle 🛍️\nTap the link to enter my room and get stock alerts, new arrivals & more:\n${inviteLink}`)}`}
+          href={whatsappUrl(message)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-1 flex flex-col items-center gap-2.5 py-4 rounded-xl border border-(--color-border-default) hover:border-[#25D366] hover:bg-[#f0fdf4] transition-colors cursor-pointer no-underline"
@@ -156,6 +166,19 @@ export default function ShareButtons({ inviteLink }: ShareButtonsProps) {
           </button>
         )}
       </div>
+
+      {posterHref && (
+        <Link
+          href={posterHref}
+          className="mt-4 flex items-center gap-3 rounded-xl border border-(--color-border-default) px-4 py-3 text-left no-underline transition-colors hover:border-(--color-brand-primary) hover:bg-(--color-brand-primary-light)"
+        >
+          <QrCode2OutlinedIcon sx={{ fontSize: 26, color: "var(--color-brand-primary)" }} />
+          <span>
+            <span className="block text-[13px] font-semibold text-(--color-text-primary)">Print a QR poster for your counter</span>
+            <span className="block text-[12px] text-(--color-text-secondary)">Customers scan it and join in seconds.</span>
+          </span>
+        </Link>
+      )}
 
       {/* Instagram hint — shown after clicking Instagram */}
       {igCopied && (

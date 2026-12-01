@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   signInWithPopup,
   signInWithRedirect,
@@ -37,13 +37,28 @@ function setRedirectPending(pending: boolean): void {
 interface Props {
   /** Google accepted the person but their account needs a code from its authenticator app. */
   onMfaRequired?: (mfaToken: string) => void;
+  /**
+   * Called once they are signed in, instead of going to the page `?next=` names. The invite page uses it to
+   * join the room right away, so signing in and joining are one tap.
+   */
+  onSignedIn?: () => void;
 }
 
-export function ContinueWithGoogle({ onMfaRequired }: Props) {
+export function ContinueWithGoogle({ onMfaRequired, onSignedIn }: Props) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // A ref, so a caller passing a new function every render does not restart the redirect-result effect below.
+  const onSignedInRef = useRef(onSignedIn);
+  useEffect(() => {
+    onSignedInRef.current = onSignedIn;
+  });
+  const finishSignIn = useCallback(() => {
+    if (onSignedInRef.current) onSignedInRef.current();
+    else router.push(nextAfterAuth());
+  }, [router]);
 
   // Pick up result after a signInWithRedirect (popup-blocked fallback)
   useEffect(() => {
@@ -64,7 +79,7 @@ export function ContinueWithGoogle({ onMfaRequired }: Props) {
             onMfaRequired?.(action.payload.mfaToken);
             return;
           }
-          router.push(nextAfterAuth());
+          finishSignIn();
         } else {
           setError((action.payload as string) ?? "Google sign-in failed");
           setLoading(false);
@@ -79,7 +94,7 @@ export function ContinueWithGoogle({ onMfaRequired }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [dispatch, router, onMfaRequired]);
+  }, [dispatch, finishSignIn, onMfaRequired]);
 
   // NOT async — signInWithPopup must be called synchronously so the browser
   // recognises it as a direct user gesture (prevents popup-blocked errors)
@@ -96,7 +111,7 @@ export function ContinueWithGoogle({ onMfaRequired }: Props) {
             onMfaRequired?.(action.payload.mfaToken);
             return;
           }
-          router.push(nextAfterAuth());
+          finishSignIn();
         } else {
           setError((action.payload as string) ?? "Google sign-in failed");
           setLoading(false);

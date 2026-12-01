@@ -7,6 +7,8 @@ export interface InviteShare {
   city: string;
   logoUrl: string | null;
   membersCount: number;
+  /** What joining earns (the shop's welcome offer), when it has switched one on. */
+  offerTitle?: string | null;
 }
 
 const MAX_NAME_LENGTH = 48;
@@ -40,8 +42,10 @@ export function inviteTitle(shopName: string): string {
   return `Join ${clipName(shopName)} on ${SITE_NAME}`;
 }
 
-export function inviteDescription({ shopName, category, city }: InviteShare): string {
+export function inviteDescription({ shopName, category, city, offerTitle }: InviteShare): string {
   const where = [category, city].map((part) => part.trim()).filter(Boolean).join(", ");
   const who = where ? `${clipName(shopName)} (${where})` : clipName(shopName);
+  const offer = offerTitle?.trim();
+  if (offer) return `${who} is on ${SITE_NAME}. Join their room and get ${offer}, plus updates on new arrivals, offers and restocks.`;
   return `${who} is on ${SITE_NAME}. Join their room to chat with the shop and get updates on new arrivals, offers and restocks.`;
 }

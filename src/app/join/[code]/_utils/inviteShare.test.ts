@@ -53,6 +53,18 @@ describe("invite copy", () => {
     assert.match(inviteDescription(share), /^Sharma Bakery \(Bakery, Surat\) is on CounterCircle\. Join their room/);
   });
 
+  it("promises the welcome offer when the shop has one switched on", () => {
+    assert.equal(
+      inviteDescription({ ...share, offerTitle: "10% off your first purchase" }),
+      "Sharma Bakery (Bakery, Surat) is on CounterCircle. Join their room and get 10% off your first purchase, plus updates on new arrivals, offers and restocks.",
+    );
+  });
+
+  it("falls back to the usual description for no offer, a missing one, or a blank one", () => {
+    const plain = inviteDescription(share);
+    for (const offerTitle of [null, undefined, "", "   "]) assert.equal(inviteDescription({ ...share, offerTitle }), plain);
+  });
+
   it("skips the brackets when the shop has no category or city", () => {
     assert.match(inviteDescription({ ...share, category: "", city: " " }), /^Sharma Bakery is on CounterCircle\./);
   });

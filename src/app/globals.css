@@ -261,3 +261,16 @@ body {
     animation-delay: 0.32s;
   }
 }
+
+/*
+ * The counter poster prints on a whole A4 sheet with no browser margins. It is a named page so that
+ * only the poster gets this: an invoice or any other page keeps the browser's normal margins.
+ */
+@page poster {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.poster-sheet {
+  page: poster;
+}

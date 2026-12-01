@@ -7,7 +7,8 @@
 export const DEFAULT_AFTER_AUTH = "/customer/home";
 
 const ALLOWED: RegExp[] = [
-  /^\/join\/[A-Za-z0-9]{4,20}$/,
+  // `?autojoin=1` (and nothing else) lets someone who signed up from an invite join as soon as they are back.
+  /^\/join\/[A-Za-z0-9]{4,20}(\?autojoin=1)?$/,
   /^\/customer\/(home|myrooms|map|profile|settings)$/,
   /^\/customer\/room\/[A-Za-z0-9_-]{8,40}$/,
 ];

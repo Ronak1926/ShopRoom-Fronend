@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ChatHeader from "@/components/chat/ChatHeader";
+import CouponBanner from "@/components/offers/CouponBanner";
+import { fetchMyCoupons, type MyCoupon } from "@/features/offers/api";
 import RoomInfoPanel from "@/components/chat/RoomInfoPanel";
 import MembersPanel from "@/components/chat/MembersPanel";
 import MessageFeed from "@/components/chat/MessageFeed";
@@ -14,6 +16,18 @@ export default function CustomerRoom({ room }: { room: RoomDetails }) {
   const [activeTab, setActiveTab] = useState<ChatTab>("chat");
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const myCustomerId = useMemo(() => signedInAccountId("customer"), []);
+  const [coupon, setCoupon] = useState<MyCoupon | null>(null);
+
+  // The welcome coupon is a bonus on top of the chat, so a failed lookup just means no banner: the room itself still works.
+  useEffect(() => {
+    let cancelled = false;
+    fetchMyCoupons()
+      .then((all) => !cancelled && setCoupon(all.find((c) => c.roomId === room.roomId && c.status === "active") ?? null))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [room.roomId]);
   const {
     messages,
     typingUsers,
@@ -33,6 +47,7 @@ export default function CustomerRoom({ room }: { room: RoomDetails }) {
     // column, and without it the pane grows to its content instead of letting the panels scroll.
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--color-bg-page)">
       <ChatHeader room={room} activeTab={activeTab} onTabChange={setActiveTab} />
+      {coupon && <CouponBanner coupon={coupon} />}
 
       {activeTab === "chat" && (
         <>
@@ -59,7 +74,7 @@ export default function CustomerRoom({ room }: { room: RoomDetails }) {
         </>
       )}
 
-      {activeTab === "info" && <RoomInfoPanel room={room} onClearChat={clearChat} />}
+      {activeTab === "info" && <RoomInfoPanel room={room} onClearChat={clearChat} audience="customer" />}
 
       {activeTab === "members" && (
         <MembersPanel roomId={room.roomId} role="customer" onlineCustomerIds={onlineCustomerIds} />

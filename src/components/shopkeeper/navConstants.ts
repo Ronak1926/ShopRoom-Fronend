@@ -4,6 +4,7 @@ export const NAV_ITEMS = [
   { id: "dashboard", label: "Dashboard", href: "/shopkeeper/dashboard" },
   { id: "myroom", label: "My Room", href: "/shopkeeper/room" },
   { id: "members", label: "Members", href: "/shopkeeper/members" },
+  { id: "offers", label: "Welcome Offer", href: "/shopkeeper/offers" },
   { id: "notifications", label: "Notifications", href: "/shopkeeper/notifications" },
   { id: "billing", label: "Billing", href: "/shopkeeper/billing" },
   { id: "profile", label: "Profile", href: "/shopkeeper/profile" },

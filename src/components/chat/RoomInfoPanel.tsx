@@ -15,6 +15,8 @@ import type { RoomDetails } from "./types";
 interface RoomInfoPanelProps {
   room: RoomDetails;
   onClearChat: () => void;
+  /** Who is looking at the room: it decides the wording of the shared link and whether the QR poster is offered. */
+  audience: "shopkeeper" | "customer";
 }
 
 const CARD = "rounded-2xl border border-(--color-border-default) bg-(--color-bg-surface)";
@@ -33,7 +35,7 @@ function formatDate(iso: string): string {
  * column on a phone. Sharing is a button here rather than its own tab, opening the
  * same ShareModal used elsewhere in the app (e.g. the dashboard's Quick Actions).
  */
-export default function RoomInfoPanel({ room, onClearChat }: RoomInfoPanelProps) {
+export default function RoomInfoPanel({ room, onClearChat, audience }: RoomInfoPanelProps) {
   const [showShare, setShowShare] = useState(false);
   const [confirmingClear, setConfirmingClear] = useState(false);
 
@@ -142,7 +144,15 @@ export default function RoomInfoPanel({ room, onClearChat }: RoomInfoPanelProps)
         </div>
       </div>
 
-      {showShare && <ShareModal inviteLink={inviteLink} onClose={() => setShowShare(false)} />}
+      {showShare && (
+        <ShareModal
+          inviteLink={inviteLink}
+          shopName={room.shopName}
+          audience={audience}
+          posterHref={audience === "shopkeeper" ? "/shopkeeper/poster" : undefined}
+          onClose={() => setShowShare(false)}
+        />
+      )}
     </div>
   );
 }

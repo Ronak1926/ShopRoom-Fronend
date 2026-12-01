@@ -4,6 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -16,6 +17,7 @@ const NAV_ICONS = {
   dashboard: DashboardOutlinedIcon,
   myroom: ChatOutlinedIcon,
   members: PeopleOutlinedIcon,
+  offers: LocalOfferOutlinedIcon,
   billing: CreditCardOutlinedIcon,
   profile: PersonOutlinedIcon,
   settings: SettingsOutlinedIcon,

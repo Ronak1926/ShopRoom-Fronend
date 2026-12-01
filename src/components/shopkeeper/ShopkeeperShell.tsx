@@ -32,7 +32,9 @@ export default function ShopkeeperShell({ children, topBar }: ShopkeeperShellPro
         <PlanBanner />
         <main className="flex-1 overflow-y-auto p-4 sm:p-7">{children}</main>
       </div>
-      {share.open && share.inviteLink && <ShareModal inviteLink={share.inviteLink} onClose={share.closeShare} />}
+      {share.open && share.inviteLink && (
+        <ShareModal inviteLink={share.inviteLink} shopName={share.shopName} audience="shopkeeper" posterHref="/shopkeeper/poster" onClose={share.closeShare} />
+      )}
     </div>
   );
 }

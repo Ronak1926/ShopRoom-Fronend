@@ -15,6 +15,8 @@ const previewSchema = z.object({
     logoUrl: z.string().nullable(),
   }),
   membersCount: z.number(),
+  // Absent until the API that sends welcome offers is deployed, so it must never make a preview fail.
+  offer: z.object({ title: z.string() }).nullish(),
 });
 
 /**
@@ -40,8 +42,8 @@ export const getInviteShare = cache(async (code: string): Promise<InviteShare | 
 
     const parsed = previewSchema.safeParse(await res.json());
     if (!parsed.success) return null;
-    const { shop, membersCount } = parsed.data;
-    return { shopName: shop.shopName, category: shop.category, city: shop.city, logoUrl: shop.logoUrl, membersCount };
+    const { shop, membersCount, offer } = parsed.data;
+    return { shopName: shop.shopName, category: shop.category, city: shop.city, logoUrl: shop.logoUrl, membersCount, offerTitle: offer?.title ?? null };
   } catch (err) {
     console.error("Invite preview for share tags failed:", (err as Error)?.message);
     return null;
