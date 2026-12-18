@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -91,8 +91,6 @@ export default function ScheduleWizard() {
   const [saving, setSaving] = useState(false);
   const [outcome, setOutcome] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const slot = useMemo(defaultSlot, []);
-
   const { control, handleSubmit, setValue, trigger, reset, formState } =
     useForm<ScheduleInput>({
       resolver: zodResolver(ScheduleSchema),
@@ -104,8 +102,10 @@ export default function ScheduleWizard() {
         radiusKm: DEFAULT_RADIUS_KM,
         includeFutureMembers: true,
         skipNotificationsOff: true,
-        date: slot.date,
-        time: slot.time,
+        // Empty until the page is in the browser: the default depends on the clock and the time zone, so the page
+        // built on the server and the one the browser draws would disagree, and React would redraw all of it.
+        date: "",
+        time: "",
         recurrence: "ONCE",
         repeatEvery: 1,
         weekdays: [],
@@ -117,6 +117,12 @@ export default function ScheduleWizard() {
     });
 
   const values = useWatch({ control }) as ScheduleInput;
+
+  useEffect(() => {
+    const slot = defaultSlot();
+    setValue("date", slot.date);
+    setValue("time", slot.time);
+  }, [setValue]);
 
   function handlePick(item: SendableNotification) {
     setSelected(item);

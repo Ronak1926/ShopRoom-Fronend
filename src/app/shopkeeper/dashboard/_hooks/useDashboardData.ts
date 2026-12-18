@@ -147,7 +147,7 @@ export function useDashboardData() {
   const load = useCallback(async () => {
     const token = getCookie("shopkeeper_token");
     if (!token) {
-      router.replace("/customer/login?tab=shopkeeper");
+      router.replace("/shopkeeper/login");
       return;
     }
 
@@ -190,7 +190,7 @@ export function useDashboardData() {
           : undefined;
       if (status === 401) {
         deleteCookie("shopkeeper_token");
-        router.replace("/customer/login?tab=shopkeeper");
+        router.replace("/shopkeeper/login");
         return;
       }
       setError("Could not load your dashboard. Please try again.");

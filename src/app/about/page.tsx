@@ -8,7 +8,7 @@ import PublicPage from "@/components/public/PublicPage";
 
 export const metadata: Metadata = pageMetadata({
   title: "About Us: Helping Local Shops Reach Customers",
-  description: "CounterCircle brings local shops and the people who shop there closer together, with rooms, chat and animated notifications.",
+  description: "CounterCircle brings local shops and the people who shop there closer together, with rooms, chat and notifications.",
   path: "/about",
 });
 
@@ -26,7 +26,7 @@ const PILLARS = [
   {
     icon: NotificationsActiveOutlinedIcon,
     title: "Notifications that stand out",
-    text: "Shops design animated banners (a new arrival, a restock, a weekend offer) and send them to their members or to people nearby, with real delivery and open numbers afterwards.",
+    text: "Shops design notifications (a new arrival, a restock, a weekend offer) and send them to their members or to people nearby, with real delivery and open numbers afterwards.",
   },
 ];
 

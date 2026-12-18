@@ -41,6 +41,9 @@ const contentSecurityPolicy = [
     "https://www.gstatic.com",
     "https://lumberjack.razorpay.com",
     "https://api.razorpay.com",
+    // Development only: editor extensions (Console Ninja, for one) log over a WebSocket on a random local port.
+    // Blocked, every log line becomes a red console error that buries the real ones.
+    ...(isDev ? ["ws://127.0.0.1:*", "ws://localhost:*"] : []),
   ].join(" "),
   "frame-src https://api.razorpay.com https://checkout.razorpay.com https://*.firebaseapp.com https://accounts.google.com",
   "worker-src 'self' blob:",
@@ -88,6 +91,12 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   reactCompiler: true,
   poweredByHeader: false,
+  // The old shopkeeper-sign-in address (a bookmark, a link in an old email) goes to the page that now has its own.
+  async redirects() {
+    return [
+      { source: "/customer/login", has: [{ type: "query" as const, key: "tab", value: "shopkeeper" }], destination: "/shopkeeper/login", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

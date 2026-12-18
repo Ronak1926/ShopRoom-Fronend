@@ -33,7 +33,7 @@ function PaymentReceived({ paymentId }: { paymentId: string }) {
         Payment reference: <span className="font-mono select-all">{paymentId}</span>
       </p>
       <Link
-        href="/customer/login?tab=shopkeeper"
+        href="/shopkeeper/login"
         className="flex h-12 w-full items-center justify-center rounded-lg bg-(--color-auth-primary) text-[15px] font-semibold text-white transition hover:bg-(--color-brand-primary-active)"
       >
         Go to log in

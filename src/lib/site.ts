@@ -9,7 +9,7 @@ export const SITE_TAGLINE = "Bring your shop closer to your customers";
 export const SITE_TITLE = `${SITE_NAME} — Chat Rooms & Notifications for Local Shops`;
 
 export const SITE_DESCRIPTION =
-  "Open a room for your shop, invite customers with a link, chat with them, and send animated notifications about new arrivals, offers and restocks.";
+  "Open a room for your shop, invite customers with a link, chat with them, and send notifications about new arrivals, offers and restocks.";
 
 /** Pages worth showing in search results, with how often they change. */
 export const PUBLIC_PAGES: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; priority: number }[] = [

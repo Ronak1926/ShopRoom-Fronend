@@ -71,7 +71,7 @@ export const metadata: Metadata = {
     "shop chat room",
     "customer chat for shops",
     "shop notifications",
-    "animated notifications",
+    "notifications for shops",
     "invite customers with a link",
     "new arrivals and offers alerts",
     "restock alerts",

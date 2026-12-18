@@ -44,7 +44,7 @@ export default function ShopkeeperSuccessPage() {
         </p>
 
         <Link
-          href="/customer/login?tab=shopkeeper"
+          href="/shopkeeper/login"
           className="flex h-[46px] w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--color-auth-primary)] text-white font-semibold text-[14px] hover:bg-[var(--color-brand-primary-active)] transition"
         >
           Go to Login

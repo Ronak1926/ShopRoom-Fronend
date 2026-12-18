@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getSocket, type Role } from "@/lib/socket";
 import { apiClient } from "@/utils/apiClient";
+import { startHandoff, takeHandoff } from "@/utils/handoff";
 
 export interface ReplyPreviewData {
   id: string;
@@ -38,6 +39,22 @@ export interface TypingUser {
 const TYPING_IDLE_MS = 1200;
 const TYPING_SAFETY_TIMEOUT_MS = 3000;
 const READ_DEBOUNCE_MS = 800;
+
+const HISTORY_PAGE_SIZE = 50;
+
+type HistoryResponse = { data: { messages: ChatMessage[] } };
+
+const fetchHistory = (roomId: string) =>
+  apiClient.get<{ messages: ChatMessage[] }>(`/api/rooms/${roomId}/messages`, { params: { page: 0, limit: HISTORY_PAGE_SIZE } });
+
+/**
+ * Starts loading a room's recent messages now. A room page calls this together with the request for the room's
+ * details, so the chat that appears once those arrive finds its history already on the way instead of starting
+ * the request only then.
+ */
+export function prefetchRoomMessages(roomId: string): void {
+  startHandoff(`room-messages:${roomId}`, () => fetchHistory(roomId));
+}
 
 /**
  * Shared real-time chat state for a room — used by both the shopkeeper's
@@ -75,10 +92,7 @@ export function useRoomChat(roomId: string | undefined, role: Role) {
     if (!roomId) return;
     let cancelled = false;
 
-    apiClient
-      .get<{ messages: ChatMessage[] }>(`/api/rooms/${roomId}/messages`, {
-        params: { page: 0, limit: 50 },
-      })
+    (takeHandoff<HistoryResponse>(`room-messages:${roomId}`) ?? fetchHistory(roomId))
       .then((res) => {
         if (cancelled) return;
         setMessages(res.data.messages);

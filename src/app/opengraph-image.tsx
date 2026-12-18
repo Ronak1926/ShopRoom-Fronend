@@ -7,7 +7,7 @@ export const alt = `${SITE_NAME}: ${SITE_TAGLINE}`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-const FEATURES = ["Shop rooms", "Customer chat", "Animated notifications"];
+const FEATURES = ["Shop rooms", "Customer chat", "Notifications"];
 
 const NOTIFICATIONS = [
   { title: "New arrivals are in", body: "Fresh stock just landed.", top: 10, left: 0, rotate: -3 },
@@ -24,7 +24,7 @@ export default async function OpenGraphImage() {
           <div style={{ display: "flex", flexDirection: "column", width: 640 }}>
             <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.08, letterSpacing: -1.5 }}>{SITE_TAGLINE}</div>
             <div style={{ marginTop: 24, fontSize: 27, fontWeight: 500, lineHeight: 1.4, color: "rgba(255,255,255,0.86)" }}>
-              Open a room, invite customers with one link, chat with them and send animated notifications.
+              Open a room, invite customers with one link, chat with them and send notifications.
             </div>
             <div style={{ marginTop: 32, display: "flex", gap: 12 }}>
               {FEATURES.map((feature) => (

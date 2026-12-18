@@ -6,13 +6,13 @@
 
 import type { Messaging } from "firebase/messaging";
 import { loadMessagingSdk } from "@/features/push/pushEvents";
-import { app } from "./firebase";
 
 let messagingInstance: Messaging | null = null;
 
 export async function getMessagingIfSupported(): Promise<Messaging | null> {
   if (typeof window === "undefined") return null;
-  const { getMessaging, isSupported } = await loadMessagingSdk();
+  // Both are fetched here, not imported at the top, so a page that never uses push downloads neither of them.
+  const [{ getMessaging, isSupported }, { app }] = await Promise.all([loadMessagingSdk(), import("./firebaseApp")]);
   if (!(await isSupported())) return null;
   if (!messagingInstance) messagingInstance = getMessaging(app);
   return messagingInstance;

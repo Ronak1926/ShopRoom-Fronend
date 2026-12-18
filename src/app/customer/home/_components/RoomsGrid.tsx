@@ -5,6 +5,9 @@ import RoomCard from "./RoomCard";
 import RoomListItem from "./RoomListItem";
 import type { RoomCard as RoomCardData, ViewMode } from "../types";
 
+/** The cards in the first row on a wide screen: their cover photos are the first thing seen, so they load eagerly. */
+const FIRST_ROW_CARDS = 3;
+
 type RoomsGridProps = {
   rooms: RoomCardData[];
   loading: boolean;
@@ -86,12 +89,13 @@ export default function RoomsGrid({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {rooms.map((room) => (
+      {rooms.map((room, index) => (
         <RoomCard
           key={room.roomId}
           room={room}
           joining={joiningRoomId === room.roomId}
           onJoin={onJoin}
+          priority={index < FIRST_ROW_CARDS}
         />
       ))}
       {loadingMore &&

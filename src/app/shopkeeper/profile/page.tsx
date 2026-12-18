@@ -69,7 +69,7 @@ export default function ShopkeeperProfilePage() {
   useEffect(() => {
     const token = getCookie("shopkeeper_token");
     if (!token) {
-      router.replace("/customer/login?tab=shopkeeper");
+      router.replace("/shopkeeper/login");
       return;
     }
 
@@ -93,7 +93,7 @@ export default function ShopkeeperProfilePage() {
       .catch((err: { response?: { status: number } }) => {
         if (err?.response?.status === 401) {
           deleteCookie("shopkeeper_token");
-          router.replace("/customer/login?tab=shopkeeper");
+          router.replace("/shopkeeper/login");
         }
       })
       .finally(() => setInitialLoading(false));

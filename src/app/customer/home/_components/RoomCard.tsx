@@ -14,9 +14,11 @@ type RoomCardProps = {
   room: RoomCardData;
   joining: boolean;
   onJoin: (room: RoomCardData) => void;
+  /** True for the first cards on the page: their cover is loaded eagerly instead of when it nears the screen. */
+  priority?: boolean;
 };
 
-export default function RoomCard({ room, joining, onJoin }: RoomCardProps) {
+export default function RoomCard({ room, joining, onJoin, priority = false }: RoomCardProps) {
   const [coverFailed, setCoverFailed] = useState(false);
   return (
     <div className="bg-(--color-bg-surface) rounded-2xl border border-(--color-border-default) overflow-hidden cursor-pointer hover:shadow-(--shadow-lg) hover:-translate-y-0.5 transition-all duration-200 group">
@@ -28,6 +30,7 @@ export default function RoomCard({ room, joining, onJoin }: RoomCardProps) {
             src={room.coverUrl}
             alt={room.shopName}
             fill
+            priority={priority}
             onError={() => setCoverFailed(true)}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover group-hover:scale-[1.02] transition-transform duration-300"

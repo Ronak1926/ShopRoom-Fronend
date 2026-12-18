@@ -96,7 +96,7 @@ export default function NotificationStudioPage() {
 
   useEffect(() => {
     if (!getCookie("shopkeeper_token")) {
-      router.replace("/customer/login?tab=shopkeeper");
+      router.replace("/shopkeeper/login");
     }
   }, [router]);
 

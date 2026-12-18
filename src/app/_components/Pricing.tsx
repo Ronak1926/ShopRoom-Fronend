@@ -48,7 +48,8 @@ const PLANS: Plan[] = [
   })),
 ];
 
-export default function Pricing() {
+/** `instant` is for the pricing page itself, where this section is the first thing on screen: nothing starts hidden. */
+export default function Pricing({ instant = false }: { instant?: boolean }) {
   return (
     <section id="pricing" className="w-full bg-(--color-bg-surface) py-24 px-6">
       <div className="max-w-[1240px] mx-auto">
@@ -56,13 +57,14 @@ export default function Pricing() {
           title="Simple, transparent pricing"
           subtitle="Free for customers. Shopkeepers pay once for the length of plan they need."
           className="mb-14"
+          instant={instant}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {PLANS.map((plan, i) => (
             <m.article
               key={plan.name}
-              initial={{ opacity: 0, y: 28 }}
+              initial={instant ? false : { opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={VIEWPORT}
               transition={{ ...SPRING, delay: i * 0.08 }}

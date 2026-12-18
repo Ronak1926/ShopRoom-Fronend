@@ -14,7 +14,7 @@
  * clicked) so the shopkeeper's analytics are real.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
@@ -34,8 +34,12 @@ import type {
 
 const DEFAULT_AUTO_DISMISS_MS = 4000;
 const AUTO_DISMISS_BUFFER_MS = 1000;
+/** If the banner never gets drawn (its code cannot be downloaded) the popover is not left on screen for ever. */
+const LOAD_GIVE_UP_MS = 30_000;
 
 interface IncomingPush {
+  /** Tells one showing from the next, so each gets a fresh banner and its own close timer. */
+  id: number;
   design: NotificationDesign;
   context: RenderContext;
   roomId: string;
@@ -48,10 +52,15 @@ interface IncomingPush {
 // lazily keeps them out of every page's first load; the chunk is fetched in the
 // background as soon as the listener is set up, so the banner still appears instantly.
 const loadDesignPreview = () => import("./DesignPreview");
-const DesignPreview = dynamic(loadDesignPreview, { ssr: false });
+const DesignPreview = dynamic(loadDesignPreview, {
+  ssr: false,
+  // The popover opens the moment the design arrives; until its code is here it holds the banner's 2:1 shape as a shimmer.
+  loading: () => <div aria-hidden className="aspect-2/1 w-full animate-pulse bg-(--color-bg-surface-hover)" />,
+});
 
-function toIncoming(result: SendDesignResponse, receiptToken: string | undefined): IncomingPush {
+function toIncoming(result: SendDesignResponse, receiptToken: string | undefined, id: number): IncomingPush {
   return {
+    id,
     design: result.designJson,
     roomId: result.roomId,
     receiptToken,
@@ -70,6 +79,16 @@ function prefersReducedMotion(): boolean {
 export default function PushNotificationHost() {
   const router = useRouter();
   const [incoming, setIncoming] = useState<IncomingPush | null>(null);
+  const [drawn, setDrawn] = useState(false);
+  const shown = useRef(0);
+
+  /** Opens the popover for a push. Its close timer does not start until the banner is actually drawn (see below). */
+  const show = useCallback((result: SendDesignResponse, receiptToken: string | undefined) => {
+    shown.current += 1;
+    setDrawn(false);
+    setIncoming(toIncoming(result, receiptToken, shown.current));
+  }, []);
+  const markDrawn = useCallback(() => setDrawn(true), []);
 
   // A push can only arrive in this tab if notifications are allowed, so the Firebase SDK is only
   // fetched then (or the moment the person turns them on), not for every visitor to a customer page.
@@ -90,7 +109,7 @@ export default function PushNotificationHost() {
         reportReceipt(receiptToken, "DELIVERED");
         getSendDesign(sendId)
           .then((result) => {
-            setIncoming(toIncoming(result, receiptToken));
+            show(result, receiptToken);
             reportReceipt(receiptToken, "OPENED");
           })
           .catch(() => {
@@ -108,7 +127,7 @@ export default function PushNotificationHost() {
       window.removeEventListener(PUSH_ENABLED_EVENT, startListening);
       unsubscribe?.();
     };
-  }, []);
+  }, [show]);
 
   /** Plays a past push's animated design. `reportOpen` is for taps that the service worker did not already record. */
   const replay = useCallback((tapped: TapReference, reportOpen: boolean) => {
@@ -116,13 +135,13 @@ export default function PushNotificationHost() {
     void loadDesignPreview();
     getSendDesign(tapped.sendId)
       .then((result) => {
-        setIncoming(toIncoming(result, tapped.receiptToken));
+        show(result, tapped.receiptToken);
         if (reportOpen) reportReceipt(tapped.receiptToken, "OPENED");
       })
       .catch(() => {
         // A push the customer can no longer see (left the room, deleted) — nothing to show.
       });
-  }, []);
+  }, [show]);
 
   // Tapped from the OS notification tray: replay that push's animated design. The
   // service worker has already recorded OPENED, so it is not reported again here.
@@ -155,10 +174,11 @@ export default function PushNotificationHost() {
 
   useEffect(() => {
     if (!incoming) return;
+    // The banner's own length counts from when it is on screen: a slow download of its code must not use the time up.
     const durationMs = incoming.design.timeline?.durationMs ?? DEFAULT_AUTO_DISMISS_MS;
-    const timer = setTimeout(() => setIncoming(null), durationMs + AUTO_DISMISS_BUFFER_MS);
+    const timer = setTimeout(() => setIncoming(null), drawn ? durationMs + AUTO_DISMISS_BUFFER_MS : LOAD_GIVE_UP_MS);
     return () => clearTimeout(timer);
-  }, [incoming]);
+  }, [incoming, drawn]);
 
   // Escape dismisses, matching the close button — keyboard parity for a
   // popup that otherwise has no modal focus trap (it never blocks the page).
@@ -213,10 +233,12 @@ export default function PushNotificationHost() {
           keyboard path to the same place is the explicit button below. */}
       <div onClick={openRoom} className="cursor-pointer">
         <DesignPreview
+          key={incoming.id}
           design={incoming.design}
           context={incoming.context}
           isPlaying={!prefersReducedMotion()}
           onAction={onElementAction}
+          onDrawn={markDrawn}
         />
       </div>
       <button

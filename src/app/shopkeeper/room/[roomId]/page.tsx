@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import Sidebar from "@/components/shopkeeper/Sidebar";
 import MyRoom from "./_components/MyRoom";
 import RoomSkeleton from "@/components/chat/RoomSkeleton";
+import { prefetchRoomMessages } from "@/hooks/useRoomChat";
 import { apiClient } from "../../../../utils/apiClient";
 import { getCookie } from "../../../../utils/cookieUtils";
 import type { RoomDetails } from "@/components/chat/types";
@@ -18,10 +19,12 @@ export default function RoomPage() {
   useEffect(() => {
     const token = getCookie("shopkeeper_token");
     if (!token) {
-      router.replace("/customer/login?tab=shopkeeper");
+      router.replace("/shopkeeper/login");
       return;
     }
 
+    // The chat's history does not depend on the room's details, so both are requested together.
+    prefetchRoomMessages(params.roomId);
     apiClient
       .get<RoomDetails>(`/api/rooms/${params.roomId}`)
       .then((res) => setRoom(res.data))

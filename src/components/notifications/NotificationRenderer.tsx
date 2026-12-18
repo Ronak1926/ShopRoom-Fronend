@@ -6,7 +6,7 @@
  * template names — the same renderer draws every CounterCircle + custom design.
  */
 
-import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
+import { useEffect, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
 import type {
   CompositionNode,
   ElementAction,
@@ -18,6 +18,7 @@ import { getIcon } from "@/features/notifications/icons";
 import { CSS_ASSETS, SVG_ASSETS } from "@/features/notifications/assets";
 import { resolveProductImage, resolveVariables } from "@/features/notifications/resolver";
 import StaticImageNode from "./StaticImageNode";
+import { PreviewScaleContext } from "./previewScale";
 import AnimatedNode from "./AnimatedNode";
 
 interface Props {
@@ -35,6 +36,8 @@ interface Props {
    * the action. Ignored while `onSelect` is set: in the editor a click selects.
    */
   onAction?: (action: ElementAction) => void;
+  /** Called when the banner has been put on screen (keep the function stable: it runs again if it changes). */
+  onDrawn?: () => void;
 }
 
 export default function NotificationRenderer({
@@ -46,27 +49,33 @@ export default function NotificationRenderer({
   isPlaying,
   previewId,
   onAction,
+  onDrawn,
 }: Props) {
+  useEffect(() => {
+    onDrawn?.();
+  }, [onDrawn]);
   const { width, height, background } = design.canvas;
   return (
-    <div style={{ width: width * scale, height: height * scale }}>
-      <div
-        style={{
-          width,
-          height,
-          position: "relative",
-          overflow: "hidden",
-          background: backgroundCss(background),
-          transform: `scale(${scale})`,
-          transformOrigin: "top left",
-        }}
-        onClick={() => onSelect?.("")}
-      >
-        {design.elements.map((n) => (
-          <RenderNode key={n.id} node={n} inFlow={false} ctx={context} selectedId={selectedId} onSelect={onSelect} isPlaying={isPlaying} previewId={previewId} onAction={onAction} />
-        ))}
+    <PreviewScaleContext.Provider value={scale}>
+      <div style={{ width: width * scale, height: height * scale }}>
+        <div
+          style={{
+            width,
+            height,
+            position: "relative",
+            overflow: "hidden",
+            background: backgroundCss(background),
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+          onClick={() => onSelect?.("")}
+        >
+          {design.elements.map((n) => (
+            <RenderNode key={n.id} node={n} inFlow={false} ctx={context} selectedId={selectedId} onSelect={onSelect} isPlaying={isPlaying} previewId={previewId} onAction={onAction} />
+          ))}
+        </div>
       </div>
-    </div>
+    </PreviewScaleContext.Provider>
   );
 }
 

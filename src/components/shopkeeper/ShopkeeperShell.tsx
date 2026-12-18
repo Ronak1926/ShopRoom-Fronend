@@ -21,7 +21,7 @@ export default function ShopkeeperShell({ children, topBar }: ShopkeeperShellPro
   const share = useRoomShare();
 
   useEffect(() => {
-    if (!getCookie("shopkeeper_token")) router.replace("/customer/login?tab=shopkeeper");
+    if (!getCookie("shopkeeper_token")) router.replace("/shopkeeper/login");
   }, [router]);
 
   return (

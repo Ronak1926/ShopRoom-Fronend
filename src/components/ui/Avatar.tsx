@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { cloudinaryLoader } from "@/lib/cloudinaryLoader";
+import { isVectorSource } from "@/lib/imageSizing";
 import StatusDot from "./StatusDot";
 
 const AVATAR_COLORS = [
@@ -86,6 +87,8 @@ export default function Avatar({
           alt={name}
           fill
           sizes={`${px}px`}
+          // Generated and SVG avatars have no pixel size to ask for, so they are used as they are.
+          unoptimized={isVectorSource(src as string)}
           onError={() => setFailedSrc(src ?? null)}
           className={`object-cover ${radius}`}
         />

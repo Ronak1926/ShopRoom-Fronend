@@ -12,6 +12,7 @@ import RoomInsightsCard from "./_components/RoomInsightsCard";
 import MembersTable from "@/components/shopkeeper/MembersTable";
 import DashboardSkeleton from "./_components/DashboardSkeleton";
 import ShareModal from "@/components/ui/ShareModal";
+import WhenVisible from "@/components/ui/WhenVisible";
 import ChartCardSkeleton from "./_components/ChartCardSkeleton";
 import { useDashboardData, joinsByDay, joinTrend } from "./_hooks/useDashboardData";
 import { useDashboardMetrics } from "./_hooks/useDashboardMetrics";
@@ -107,36 +108,48 @@ export default function ShopkeeperDashboard() {
 
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
                 <div className="xl:col-span-5 min-w-0">
-                  {metrics ? <PerformanceChart series={metrics.series} rangeLabel={rangeLabel(rangeDays)} /> : <ChartCardSkeleton />}
+                  <WhenVisible fallback={<ChartCardSkeleton />}>
+                    {metrics ? <PerformanceChart series={metrics.series} rangeLabel={rangeLabel(rangeDays)} /> : <ChartCardSkeleton />}
+                  </WhenVisible>
                 </div>
                 <div className="xl:col-span-3 min-w-0">
-                  <AudienceLocationCard
-                    audience={data.audience}
-                    hasCoordinates={data.hasCoordinates}
-                    onViewMembers={scrollToMembers}
-                  />
+                  <WhenVisible fallback={<ChartCardSkeleton />}>
+                    <AudienceLocationCard
+                      audience={data.audience}
+                      hasCoordinates={data.hasCoordinates}
+                      onViewMembers={scrollToMembers}
+                    />
+                  </WhenVisible>
                 </div>
                 <div className="xl:col-span-4 min-w-0">
-                  {metrics ? <RecentActivityCard sends={metrics.recent} /> : <ChartCardSkeleton />}
+                  <WhenVisible fallback={<ChartCardSkeleton />}>
+                    {metrics ? <RecentActivityCard sends={metrics.recent} /> : <ChartCardSkeleton />}
+                  </WhenVisible>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
                 <div className="xl:col-span-7 min-w-0">
-                  <MemberGrowthChart
-                    joins={joins}
-                    delta={trend.delta}
-                    windowLabel={`vs previous ${rangeDays} days`}
-                  />
+                  <WhenVisible fallback={<ChartCardSkeleton />}>
+                    <MemberGrowthChart
+                      joins={joins}
+                      delta={trend.delta}
+                      windowLabel={`vs previous ${rangeDays} days`}
+                    />
+                  </WhenVisible>
                 </div>
                 <div className="xl:col-span-5 min-w-0">
-                  {metrics ? <EngagementFunnel metrics={metrics} /> : <ChartCardSkeleton />}
+                  <WhenVisible fallback={<ChartCardSkeleton />}>
+                    {metrics ? <EngagementFunnel metrics={metrics} /> : <ChartCardSkeleton />}
+                  </WhenVisible>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                 <div className="xl:col-span-7 min-w-0">
-                  {metrics ? <RecentNotificationsTable sends={metrics.recent} /> : <ChartCardSkeleton />}
+                  <WhenVisible fallback={<ChartCardSkeleton />}>
+                    {metrics ? <RecentNotificationsTable sends={metrics.recent} /> : <ChartCardSkeleton />}
+                  </WhenVisible>
                 </div>
                 <div className="xl:col-span-5 min-w-0">
                   {metrics ? (
@@ -156,7 +169,9 @@ export default function ShopkeeperDashboard() {
               </div>
 
               <div id={MEMBERS_ANCHOR}>
-                <MembersTable variant="preview" />
+                <WhenVisible fallback={<ChartCardSkeleton />}>
+                  <MembersTable variant="preview" />
+                </WhenVisible>
               </div>
             </div>
           )}

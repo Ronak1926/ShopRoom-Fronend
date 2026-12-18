@@ -24,9 +24,13 @@ describe("cloudinaryLoader", () => {
     );
   });
 
+  it("asks the stock-photo hosts for the width too", () => {
+    assert.equal(new URL(cloudinaryLoader({ src: "https://images.unsplash.com/photo-1?w=900&h=400&fit=crop", width: 450 })).searchParams.get("w"), "450");
+    assert.equal(new URL(cloudinaryLoader({ src: "https://images.pexels.com/photos/1/a.jpeg?auto=compress&dpr=2", width: 256 })).searchParams.get("w"), "256");
+  });
+
   it("returns every other URL unchanged", () => {
     for (const src of [
-      "https://images.unsplash.com/photo-1?w=800",
       "https://api.dicebear.com/9.x/initials/svg?seed=A",
       "http://res.cloudinary.com/demo/image/upload/v1/a.jpg",
       "https://res.cloudinary.com.evil.example/demo/image/upload/v1/a.jpg",

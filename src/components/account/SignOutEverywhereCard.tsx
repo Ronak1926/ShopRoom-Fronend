@@ -14,7 +14,7 @@ interface SignOutEverywhereCardProps {
 
 const CONFIG: Record<AccountRole, { endpoint: string; cookie: "token" | "shopkeeper_token"; loginPath: string }> = {
   customer: { endpoint: "/api/customers/me/logout-all", cookie: "token", loginPath: "/customer/login" },
-  shopkeeper: { endpoint: "/api/shopkeeper/logout-all", cookie: "shopkeeper_token", loginPath: "/customer/login?tab=shopkeeper" },
+  shopkeeper: { endpoint: "/api/shopkeeper/logout-all", cookie: "shopkeeper_token", loginPath: "/shopkeeper/login" },
 };
 
 export default function SignOutEverywhereCard({ role, onBeforeSignOut }: SignOutEverywhereCardProps) {

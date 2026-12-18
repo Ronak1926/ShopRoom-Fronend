@@ -11,6 +11,11 @@ interface SectionHeaderProps {
   subtitle?: string;
   align?: "center" | "left";
   className?: string;
+  /**
+   * For a header at the very top of a page: it is drawn at once instead of starting hidden and fading in
+   * after the page's JavaScript has loaded, which would hold back the page's largest paint by seconds.
+   */
+  instant?: boolean;
 }
 
 function renderTitle(title: string, highlight?: string) {
@@ -32,6 +37,7 @@ export default function SectionHeader({
   subtitle,
   align = "center",
   className = "",
+  instant = false,
 }: SectionHeaderProps) {
   const alignment =
     align === "center" ? "items-center text-center mx-auto" : "items-start text-left";
@@ -39,7 +45,7 @@ export default function SectionHeader({
   return (
     <m.div
       variants={staggerContainer(0.12)}
-      initial="hidden"
+      initial={instant ? false : "hidden"}
       whileInView="visible"
       viewport={VIEWPORT}
       className={`flex flex-col gap-4 max-w-2xl ${alignment} ${className}`}

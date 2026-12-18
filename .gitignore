@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local production build made for measuring (NEXT_DIST_DIR=.next-prod)
 .next-prod/
+
+# local build made for end-to-end test runs (NEXT_DIST_DIR=.next-e2e)
+.next-e2e/

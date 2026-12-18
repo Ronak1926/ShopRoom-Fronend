@@ -15,7 +15,7 @@ import type { SessionRole } from "./session";
 
 export const TOKEN_MODE = process.env.NEXT_PUBLIC_SESSION_MODE === "token";
 
-const STORAGE_KEY: Record<SessionRole, string> = { customer: "cc_session_customer", shopkeeper: "cc_session_shopkeeper" };
+export const SESSION_STORAGE_KEY: Record<SessionRole, string> = { customer: "cc_session_customer", shopkeeper: "cc_session_shopkeeper" };
 
 function storage(): Storage | null {
   try {
@@ -27,7 +27,7 @@ function storage(): Storage | null {
 
 export function storeSessionToken(role: SessionRole, token: string): void {
   try {
-    storage()?.setItem(STORAGE_KEY[role], token);
+    storage()?.setItem(SESSION_STORAGE_KEY[role], token);
   } catch {
     // Storage full or blocked: the next request answers 401 and the person signs in again.
   }
@@ -35,7 +35,7 @@ export function storeSessionToken(role: SessionRole, token: string): void {
 
 export function readSessionToken(role: SessionRole): string | null {
   try {
-    return storage()?.getItem(STORAGE_KEY[role]) || null;
+    return storage()?.getItem(SESSION_STORAGE_KEY[role]) || null;
   } catch {
     return null;
   }
@@ -43,7 +43,7 @@ export function readSessionToken(role: SessionRole): string | null {
 
 export function clearSessionToken(role: SessionRole): void {
   try {
-    storage()?.removeItem(STORAGE_KEY[role]);
+    storage()?.removeItem(SESSION_STORAGE_KEY[role]);
   } catch {
     // Nothing stored that we could remove.
   }

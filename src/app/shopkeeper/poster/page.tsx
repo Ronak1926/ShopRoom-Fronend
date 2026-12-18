@@ -42,7 +42,7 @@ export default function PosterPage() {
 
   useEffect(() => {
     if (!getCookie("shopkeeper_token")) {
-      router.replace("/customer/login?tab=shopkeeper");
+      router.replace("/shopkeeper/login");
       return;
     }
     let cancelled = false;
@@ -58,7 +58,7 @@ export default function PosterPage() {
         if (cancelled) return;
         if (err?.response?.status === 401) {
           deleteCookie("shopkeeper_token");
-          router.replace("/customer/login?tab=shopkeeper");
+          router.replace("/shopkeeper/login");
         } else {
           setState({ kind: "error", message: "We couldn't load your poster. Please try again." });
         }

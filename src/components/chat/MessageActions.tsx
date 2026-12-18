@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import ReplyOutlinedIcon from "@mui/icons-material/ReplyOutlined";
 import EmojiEmotionsOutlinedIcon from "@mui/icons-material/EmojiEmotionsOutlined";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import MoreVertOutlinedIcon from "@mui/icons-material/MoreVertOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import ReactionPicker from "./ReactionPicker";
+
+// The emoji picker carries a large emoji catalogue (about 80 KB compressed). It is only needed once someone taps
+// "React", so it is fetched then and not with every chat page.
+const ReactionPicker = dynamic(() => import("./ReactionPicker"), { ssr: false });
 
 interface MessageActionsProps {
   isOwnMessage: boolean;

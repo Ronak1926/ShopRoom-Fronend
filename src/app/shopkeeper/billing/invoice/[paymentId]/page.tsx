@@ -36,7 +36,7 @@ export default function InvoicePage() {
         if (cancelled) return;
         if (err?.response?.status === 401) {
           deleteCookie("shopkeeper_token");
-          router.replace("/customer/login?tab=shopkeeper");
+          router.replace("/shopkeeper/login");
         } else {
           setProblem(err?.response?.status === 404 ? "This invoice isn't available." : "Couldn't load the invoice. Please try again.");
         }

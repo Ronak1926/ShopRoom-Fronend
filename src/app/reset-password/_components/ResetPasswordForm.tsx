@@ -77,7 +77,7 @@ export default function ResetPasswordForm() {
     );
   }
 
-  const loginHref = link.role === "shopkeeper" ? "/customer/login?tab=shopkeeper" : "/customer/login";
+  const loginHref = link.role === "shopkeeper" ? "/shopkeeper/login" : "/customer/login";
 
   if (done) {
     return (

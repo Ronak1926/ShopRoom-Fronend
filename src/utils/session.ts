@@ -10,11 +10,12 @@
 
 import { apiClient } from "./apiClient";
 import { deleteCookie, getCookie, setCookie } from "./cookieUtils";
+import { SESSION_FLAG } from "./sessionFlags";
 import { clearSessionToken } from "./sessionMode";
 
 export type SessionRole = "customer" | "shopkeeper";
 
-const FLAG: Record<SessionRole, string> = { customer: "token", shopkeeper: "shopkeeper_token" };
+const FLAG: Record<SessionRole, string> = SESSION_FLAG;
 const LOGOUT_PATH: Record<SessionRole, string> = { customer: "/api/customers/logout", shopkeeper: "/api/shopkeeper/logout" };
 
 /** Remembers that this browser is signed in as the account the API just named. */

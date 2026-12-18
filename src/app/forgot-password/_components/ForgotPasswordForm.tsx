@@ -21,7 +21,7 @@ export default function ForgotPasswordForm({ role }: { role: AccountRole }) {
     formState: { errors, isValid, isSubmitting },
   } = useForm<EmailOnlyValues>({ resolver: zodResolver(emailOnlySchema), mode: "onTouched" });
 
-  const loginHref = role === "shopkeeper" ? "/customer/login?tab=shopkeeper" : "/customer/login";
+  const loginHref = role === "shopkeeper" ? "/shopkeeper/login" : "/customer/login";
 
   async function onSubmit({ email }: EmailOnlyValues) {
     setServerError(null);

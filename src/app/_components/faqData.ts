@@ -15,7 +15,7 @@ export const FAQS: QA[] = [
   {
     question: "What is CounterCircle?",
     answer:
-      "CounterCircle lets a local shopkeeper open a room for their shop, invite customers with a link, chat with them, and send animated notifications about new arrivals, offers and restocks.",
+      "CounterCircle lets a local shopkeeper open a room for their shop, invite customers with a link, chat with them, and send notifications about new arrivals, offers and restocks.",
   },
   {
     question: "How much does it cost?",

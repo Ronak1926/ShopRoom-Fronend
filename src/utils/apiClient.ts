@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { API_BASE_URL } from "../constants/api";
+import { withEarlyResponses } from "../lib/earlyData/adapter.ts";
 import { TOKEN_MODE, sessionFromResponse, storeSessionToken, tokenForRequest } from "./sessionMode";
 
 /**
@@ -16,6 +17,13 @@ export const apiClient = axios.create({
     ...(TOKEN_MODE ? {} : { "X-Session-Mode": "cookie" }),
   },
 });
+
+// A page's first requests are sent by a script in the page head before this code has even loaded (lib/earlyData).
+// When a GET asks for exactly an address that was sent that way, it gets that answer; anything else goes out as usual.
+apiClient.defaults.adapter = withEarlyResponses(
+  axios.getAdapter(apiClient.defaults.adapter ?? ["xhr", "http", "fetch"]),
+  (config) => apiClient.getUri(config),
+);
 
 // Token mode (utils/sessionMode.ts): no cookie, so a sign-in answer hands over the token and every
 // request carries it. Off by default; the cookie path above is untouched.

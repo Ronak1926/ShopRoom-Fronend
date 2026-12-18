@@ -1,7 +1,7 @@
 {
   "name": "CounterCircle",
   "short_name": "CounterCircle",
-  "description": "Open a room for your shop, invite customers with a link, chat with them, and send animated notifications about new arrivals, offers and restocks.",
+  "description": "Open a room for your shop, invite customers with a link, chat with them, and send notifications about new arrivals, offers and restocks.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f1117",

@@ -14,7 +14,7 @@ export default function PricingPage() {
   return (
     <PublicPage>
       <h1 className="sr-only">CounterCircle pricing</h1>
-      <Pricing />
+      <Pricing instant />
       <p className="mx-auto max-w-3xl px-4 pb-16 text-center text-[13px] leading-relaxed text-(--color-text-secondary) sm:px-6">
         Prices are in Indian rupees and are one-time payments for the period shown: plans never renew by themselves. See the{" "}
         <Link href="/refund-policy" className="font-semibold text-(--color-text-link) hover:underline">

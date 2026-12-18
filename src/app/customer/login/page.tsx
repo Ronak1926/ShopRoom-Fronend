@@ -1,13 +1,7 @@
 import LoginClient from "./_components/LoginClient";
 
-interface PageProps {
-  searchParams: Promise<{ tab?: string }>;
-}
-
-export default async function CustomerLoginPage({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const initialTab: "customer" | "shopkeeper" =
-    params.tab === "shopkeeper" ? "shopkeeper" : "customer";
-
-  return <LoginClient initialTab={initialTab} />;
+// Static on purpose: it takes no request data, so it is built once and served from the CDN. The shopkeeper tab has
+// its own address (/shopkeeper/login) for the same reason, instead of this page reading `?tab=` on every visit.
+export default function CustomerLoginPage() {
+  return <LoginClient initialTab="customer" />;
 }

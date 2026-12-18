@@ -25,7 +25,7 @@ export interface PlanOffer {
 export const COMMON_PERKS = [
   "Your own room with invite link",
   "Unlimited members and live chat",
-  "Animated banners, now or scheduled",
+  "Notifications, now or scheduled",
   "Delivery, open and tap analytics",
 ];
 

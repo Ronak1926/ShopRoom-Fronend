@@ -6,6 +6,7 @@ import Sidebar from "@/components/customer/Sidebar";
 import CustomerRoom from "./_components/CustomerRoom";
 import RoomSkeleton from "@/components/chat/RoomSkeleton";
 import { apiClient } from "@/utils/apiClient";
+import { prefetchRoomMessages } from "@/hooks/useRoomChat";
 import { getCookie } from "@/utils/cookieUtils";
 import type { RoomDetails } from "@/components/chat/types";
 
@@ -22,6 +23,8 @@ export default function CustomerRoomPage() {
       return;
     }
 
+    // The chat's history does not depend on the room's details, so both are requested together.
+    prefetchRoomMessages(params.roomId);
     apiClient
       .get<RoomDetails>(`/api/rooms/${params.roomId}`)
       .then((res) => setRoom(res.data))

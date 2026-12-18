@@ -27,6 +27,9 @@ export default function DiscoverHighlights({ updates, rooms, joiningRoomId, onJo
   const nearIds = new Set(near.map((r) => r.roomId));
   const active = rooms.filter((r) => !r.isJoined && r.activeToday && !nearIds.has(r.roomId)).slice(0, ACTIVE_LIMIT);
 
+  // Nothing to show means no block at all: an empty wrapper still adds its margin and nudges the page down.
+  if (updates.length === 0 && near.length === 0 && active.length === 0) return null;
+
   return (
     <div className="mb-2">
       {updates.length > 0 && (

@@ -45,10 +45,11 @@ export default function NotificationPreferencesCard() {
     };
   }, []);
 
+  // The placeholder is as tall as the loaded card (about 320 px), so the cards below do not jump down when it fills in.
   if (state.status === "loading") {
     return (
       <SettingsCard title="Quiet hours and offers" description="Choose when and how far away you hear from shops.">
-        <div className="flex animate-pulse flex-col gap-3" aria-busy="true" aria-label="Loading your preferences">
+        <div className="flex min-h-80 animate-pulse flex-col gap-3" aria-busy="true" aria-label="Loading your preferences">
           <div className="h-12 rounded-lg bg-(--color-bg-surface-hover)" />
           <div className="h-12 rounded-lg bg-(--color-bg-surface-hover)" />
         </div>

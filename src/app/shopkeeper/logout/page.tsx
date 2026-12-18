@@ -4,7 +4,7 @@ export default function ShopkeeperLogoutPage() {
   return (
     <SignOutConfirmation
       role="shopkeeper"
-      redirectTo="/customer/login?tab=shopkeeper"
+      redirectTo="/shopkeeper/login"
       description="You'll need to sign back in to manage your shop and send stock alerts to your room."
     />
   );

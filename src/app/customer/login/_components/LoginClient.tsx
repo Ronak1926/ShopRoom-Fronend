@@ -39,12 +39,14 @@ export default function LoginClient({ initialTab }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Each tab has its own static address. Changing tabs only swaps what is shown and rewrites the address bar, so
+  // there is no navigation and no server work; any other query (such as ?next=) is kept.
   function switchTab(next: "customer" | "shopkeeper") {
     setTab(next);
-    router.replace(
-      `/customer/login${next === "shopkeeper" ? "?tab=shopkeeper" : ""}`,
-      { scroll: false },
-    );
+    const query = new URLSearchParams(window.location.search);
+    query.delete("tab");
+    const suffix = query.toString();
+    window.history.replaceState(null, "", `${next === "shopkeeper" ? "/shopkeeper/login" : "/customer/login"}${suffix ? `?${suffix}` : ""}`);
   }
 
   const isShopkeeper = tab === "shopkeeper";

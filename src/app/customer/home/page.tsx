@@ -197,7 +197,9 @@ export default function CustomerHome() {
   }
 
   // The highlights are for the front page of Discover: no search, no category, the default order.
-  const showHighlights = activeChip === "All" && sort === "nearest" && !debouncedQuery.trim() && page === 0 && !loading;
+  // They wait for the updates feed as well as the rooms, so they appear once instead of in two steps.
+  const showHighlights =
+    activeChip === "All" && sort === "nearest" && !debouncedQuery.trim() && page === 0 && !loading && activity.status !== "loading";
 
   function showPopular() {
     setActiveChip("All");
